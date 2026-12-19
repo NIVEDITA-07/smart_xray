@@ -1,55 +1,58 @@
-# Member 4 Build Guide — Docs, Pitch Deck & Video (Docs/Pitch)
+# Member 4 Build Guide — Docs, Idea Submission, Pitch Deck & Video
 
 **Branch:** `feat/docs-video`  
-**Owned Paths:** `README.md`, `docs/**` (DO NOT overwrite `docs/MEMBER_1_GUIDE.md`, `docs/MEMBER_2_GUIDE.md`, `docs/MEMBER_3_GUIDE.md`, or `docs/MEMBER_4_GUIDE.md`)  
-**AI Trigger Prompt:** *"Read GEMINI.md and docs/MEMBER_4_GUIDE.md, then write README.md and docs/DEMO_SCRIPT.md."*
+**Owned Paths:** `README.md`, `docs/**` (DO NOT overwrite `docs/MEMBER_1_GUIDE.md`, `docs/MEMBER_2_GUIDE.md`, `docs/MEMBER_3_GUIDE.md`, `docs/MEMBER_4_GUIDE.md`, or `docs/member-*/`)  
+**AI Trigger Prompt:** *"Read GEMINI.md and all files in docs/member-4/, then write README.md, docs/IDEA_SUBMISSION.md, and docs/DEMO_SCRIPT.md."*
 
 ---
 
 ## 1. Branch Setup & Push Commands
 ```bash
 git checkout feat/docs-video
-# Work only on README.md and docs/ (excluding MEMBER_X_GUIDE.md files)
-git add README.md docs/DEMO_SCRIPT.md
-git commit -m "docs: add judge-winning README, benchmark placeholder, honest failure modes, and 2-min demo script"
+# Work only on README.md and docs/ (excluding MEMBER_X_GUIDE.md and docs/member-*/ files)
+git add README.md docs/IDEA_SUBMISSION.md docs/DEMO_SCRIPT.md
+git commit -m "docs: add 8-section README, Card 01 Idea Submission, 2-min demo script, and Novelty-first Pitch Deck"
 git push -u origin feat/docs-video
 ```
 
-> **Note:** No `npm install` or build is needed on your branch for documentation work.
-
 ---
 
-## 2. Deliverables & Exact Specifications
+## 2. Official Hackathon Submission Deliverables (4 Cards)
 
-### A. `README.md` (Judge-Winning Root Documentation)
-Include all of the following sections clearly structured for IIT Madras CoERS Road Safety Innovation Challenge 2027 (Theme 3: Emergency Care) judges:
-1. **Problem & Indian Highway Context:**
-   - Indian EV & CNG vehicle growth, aftermarket CNG retrofit risks, and golden-hour extrication delays for Fire & Rescue (101) and NHAI Highway Patrol (1033).
-2. **Core Innovations:**
-   - **<5s Zero-Reading Workflow** in **100% Airplane Mode** (PWA precached).
-   - **Tap-the-Damage Crash-Aware Rerouting** (automatic backup shutoff promotion + hazard-free cut sequence).
-   - **Opposite-Water Rule** (`DO_NOT_SPRAY_WATER` + 100m evacuation + PRD 104°C blast warning for CNG vs. `USE_LARGE_WATER` + 30m upwind smoke zone for EV).
-   - **Peel & Peek Safety Doctrine** & **Multilingual Walkie-Talkie Voice** (`EN` / `HI` / `ML`).
-3. **Prior-Art Comparison Table:**
-   - Compare **Smart X-Ray** vs **Euro Rescue** vs **Bliksund CRS** across: Offline Airplane Mode, Crash-Damage Rerouting, Indian CNG/iCNG/Retrofit Support, Opposite-Water Fire Protocol, RHD India Layout, Multilingual Voice, Cost.
-4. **Safety Verification Benchmark Table (Placeholder):**
-   - Include a clearly marked `<!-- BENCHMARK_TABLE_PLACEHOLDER -->` section ready to receive Member 1's `npm test` (`benchmarks/verify_matrix.test.ts`) Markdown output table after merge.
-5. **Honest Failure Modes & Mitigations (Rule 02):**
-   - Table covering: Unlisted/Aftermarket CNG Wrecks (Conservative Fallback), Extreme Multi-Zone Crush (Manual Spread/Peel Lock), Damaged Primary Shutoff (Priority 2/3 Auto-Promotion), Basic Hydraulic Cutter vs Boron Steel (Tool Warning + Relief Cut), Dead/Gloved Phone Screen (56px OLED + Voice).
-6. **Deployment Owner & Bharat NCAP 2.0 (Oct 2027) Alignment (Rule 04):**
-   - Deployment path for NHAI 1033 & State Fire Services (101), alignment with Bharat NCAP 2.0 Rescue QR & ISO 17840-1 rescue sheets.
-7. **Quick Start & Airplane-Mode Setup Commands:**
-   - `npm install`, `npm run build`, `npm test`, `npm run preview`, and PWA offline verification steps.
+### A. Card 01 — `docs/IDEA_SUBMISSION.md` (REQUIRED — Export to PDF/Doc/PPT)
+Must cover ALL **8 required points**:
+1. **Theme:** Theme 3 — Emergency Care that Saves Crash Victims
+2. **Problem definition:** Exact problem in 2–3 sentences
+3. **Road users and place:** Who gets hurt, where, and when (Indian highways/night crashes, 101/1033 responders)
+4. **Proposed solution:** What Smart X-Ray does in brief
+5. **Novelty:** What is new compared with today (Opposite-Water Rule, Tap-the-Damage recalculation, India CNG/iCNG/Retrofit, <5s Airplane Mode)
+6. **Road safety impact:** Target outcome and how you measure it
+7. **Evidence:** Data, sources, or field observation of harm (`5,594` → `10,454` EV crashes PIB, `75L+` CNG)
+8. **Feasibility:** Who deploys it (101 Fire & 1033 NHAI) and rough cost (`₹0` hardware)
 
-### B. `docs/DEMO_SCRIPT.md` (Strictly Timed 2:00 Min IITM Format)
-Write a beat-by-beat script & screen action checklist for the 2-minute live/recorded demo:
-- **`0:00 – 0:20` (Problem & Stakes):** Indian highway crash reality, EV vs CNG fire confusion, why static PDFs fail in 101/1033 gloves.
-- **`0:20 – 1:30` (Live Airplane-Mode Demo):**
-  - Show Airplane Mode ON + `100% OFFLINE ACTIVE`.
-  - Scan/tap `KL-07-EV-2026` (Tata Nexon EV) → tap Front+Right damage → watch backup shutoff promote & cut sequence reroute → trigger `FIRE / HISS / SMOKE` (`USE_LARGE_WATER`, 30m).
-  - Switch to `MH-12-CNG-4410` (WagonR S-CNG) or `LOCAL CNG KIT` → trigger `FIRE / HISS / SMOKE` (`DO NOT SPRAY WATER`, 100m blast ring, PRD jet flame, 45° approach) + play Voice Commander.
-- **`1:30 – 2:00` (Benchmark, Impact & Bharat NCAP 2.0):**
-  - Show 160+ scenario `verify_matrix` 0% hazard-overlap proof, Peel & Peek doctrine, and Bharat NCAP 2.0 (Oct 2027) rollout readiness.
+### B. Card 02 — `README.md` (Required 8 Sections for PoC ZIP)
+Your `README.md` MUST cover ALL **8 official sections**:
+1. **Theme and problem**
+2. **Solution overview** (what it does & who uses it)
+3. **How it works** (approach, architecture, Opposite-Water Rule, geometry solver)
+4. **Setup and run** (`npm install`, `npm run build`, `npm test`, `npm run preview`, Airplane Mode PWA steps)
+5. **Data or components** (6 Indian vehicle JSONs, ISO 17840-1, `₹0` hardware)
+6. **Results** (`<!-- BENCHMARK_TABLE_PLACEHOLDER -->` + Honest Failure Modes / where it fails)
+7. **Demo and pitch links** (`<!-- DEMO_VIDEO_LINK_PLACEHOLDER -->` & `<!-- PITCH_DECK_LINK_PLACEHOLDER -->`)
+8. **Team** (who built what across Members 1–4)
 
-### C. 9-Slide Pitch Deck Checklist (inside `docs/DEMO_SCRIPT.md` or `docs/PITCH_CHECKLIST.md`)
-Include a concise 9-slide pitch deck outline (Title, Problem, Gap in Existing Tools, Solution Architecture, Opposite-Water Rule, Crash-Aware Geometry Engine, 160+ Scenario Safety Audit, Field Deployment & Bharat NCAP 2.0, Team & Ask).
+### C. Card 03 — `docs/DEMO_SCRIPT.md` (<= 2:00 Min Screen Recording, NOT Slides)
+- **First 20s:** Problem on a real road / scenario
+- **Next 70s:** Working software screen recording in **Airplane Mode**
+- **Last 30s:** Safety impact, 160+ scenario benchmark, and Bharat NCAP 2.0 (Oct 2027) next steps
+
+### D. Card 04 — Pitch Deck Outline (<= 10 Slides, <= 50 MB PDF/PPT, **MUST Start with Novelty**)
+Cover all **8 official topics** in order:
+1. **Novelty** *(Start here!)* — What is new and why it matters
+2. **The solution** — How it works and who uses it
+3. **Current stage** — Working PoC
+4. **Road safety impact** — Target outcome and how we measure it
+5. **Feasibility and adoption** — Who deploys it, `₹0` cost, pilot
+6. **Scalability** — Beyond one road, district, or state (Bharat NCAP 2.0 Oct 2027)
+7. **Team** — Who we are and our skills
+8. **Roadmap** — Next steps and support needed
