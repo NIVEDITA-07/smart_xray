@@ -17,7 +17,7 @@ Smart X-Ray is engineered as four completely independent layers connected by a s
    - `qrPlateScanner.ts`: `html5-qrcode` camera wrapper + offline plate/QR/name matcher.
    - `benchmarks/verify_matrix.test.ts`: 160+ scenario automated safety audit.
 3. **UI, SVG, Voice & PWA Layer (`src/components/`, `src/audio/`, `src/App.tsx`, `vite.config.ts`, Member 2):**
-   - OLED High-Contrast Dark UI (`#090D16`), `>= 56px` glove-ready touch targets.
+   - Professional Minimal White Mode UI (`#F8FAFC` / `#FFFFFF`), `>= 56px` glove-ready touch targets.
    - Interactive `1000x500` RHD top-down SVG (`XRayCanvas.tsx`) with Traffic Light mode & ISO 17840 Full mode.
    - `FireBlastOverlay.tsx`, `PeelPeekBanner.tsx`, `GloveActionBar.tsx`, `VehiclePicker.tsx`, `QrScannerModal.tsx`.
    - Offline `window.speechSynthesis` (`en-IN`, `hi-IN`, `ml-IN`).

@@ -1,7 +1,7 @@
 # Member 2 — AI Prompt Instructions
 
 ## Primary Build Prompt (Copy & Paste)
-> Read `GEMINI.md`, `src/types/schema.ts`, and all files in `docs/member-2/` (`01_BASIC_GUIDELINES.md`, `02_INTEGRATION_RULES.md`, `03_IMPLEMENTATION_HELPLINE.md`). Confirm we are on branch `feat/ui-audio-pwa`. Do NOT edit any file outside `src/components/`, `src/audio/`, `src/App.tsx`, `src/index.css`, `vite.config.ts`, and `index.html`. Now implement:
+> Read `GEMINI.md`, `src/types/schema.ts`, and all files in `docs/member-2/` (`01_BASIC_GUIDELINES.md`, `02_INTEGRATION_RULES.md`, `03_IMPLEMENTATION_HELPLINE.md`). Confirm we are on branch `feat/ui-audio-pwa`. Do NOT edit any file outside `src/components/`, `src/audio/`, `src/App.tsx`, `src/index.css`, `vite.config.ts`, and `index.html`. Use a **Professional Minimal Classy White Mode** (`#F8FAFC` background, `#FFFFFF` elevated cards, `#E2E8F0` crisp borders, `#0F172A` high-contrast slate typography, clean semantic rescue accents, and `>= 56px` glove-ready touch targets). Now implement:
 > 1. `src/components/_devStub.ts` (isolated temporary stub for independent build)
 > 2. `src/audio/voiceCommander.ts`
 > 3. `src/components/VehiclePicker.tsx`

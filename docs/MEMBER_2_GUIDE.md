@@ -46,7 +46,8 @@ Export exact types and functions:
   - Sets clear rate (`0.95`–`1.0`) and pitch (`1.0`). Fails gracefully if `speechSynthesis` is unavailable.
 - `export function stopSpeaking(): void;`
 
-### B. OLED High-Contrast Dark UI (`#090D16` background)
+### B. Professional Minimal White Mode UI (`#F8FAFC` / `#FFFFFF` surface, `#0F172A` ink)
+- **Visual Aesthetic:** Clean, minimal, classy light-mode cockpit (`#F8FAFC` canvas, `#FFFFFF` elevated cards with crisp `1px` `#E2E8F0` borders, `#0F172A` high-contrast text) — built for daylight/highway floodlight legibility.
 - **Glove-Ready Touch Targets:** All interactive buttons MUST be `>= 56px` height (`min-h-[56px]`).
 - **Offline Status Badge:** Live header badge showing `OFFLINE CACHE READY` / `100% OFFLINE ACTIVE` (tracking `navigator.onLine` + service worker readiness).
 - **Language Selector:** 1-tap toggle for `EN` / `HI` / `ML` in header.
@@ -85,7 +86,7 @@ Export exact types and functions:
 Configure `VitePWA` from `vite-plugin-pwa`:
 - `registerType: 'autoUpdate'`
 - `workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,json}'] }`
-- Complete `manifest` (`name: 'Smart X-Ray'`, `short_name: 'SmartXRay'`, `theme_color: '#090D16'`, `background_color: '#090D16'`, `display: 'standalone'`).
+- Complete `manifest` (`name: 'Smart X-Ray'`, `short_name: 'SmartXRay'`, `theme_color: '#FFFFFF'`, `background_color: '#F8FAFC'`, `display: 'standalone'`).
 
 ---
 

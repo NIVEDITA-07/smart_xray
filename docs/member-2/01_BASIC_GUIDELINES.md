@@ -37,8 +37,8 @@ git branch --show-current
 
 ---
 
-## 3. UI & Accessibility Standards (Glove-First Field Design)
-- **OLED Dark Background:** `#090D16` primary background for maximum contrast in night/tunnel highway crashes and battery savings.
+## 3. UI & Accessibility Standards (Professional Minimal White Mode)
+- **Minimal Classy White Mode:** `#F8FAFC` canvas with crisp `#FFFFFF` cards, subtle `#E2E8F0` borders, and high-contrast `#0F172A` typography — designed for maximum legibility in daylight and highway floodlights.
 - **Glove-Ready Touch Targets:** Every clickable button, chip, and damage zone MUST be `>= 56px` height/size (`min-h-[56px]`).
 - **Zero-Reading Visuals:** Rely on color, icons (`lucide-react`), numbered cut badges (`1 → 2 → 3`), and voice prompts — never long paragraphs.
 - **Verification before commit:**
