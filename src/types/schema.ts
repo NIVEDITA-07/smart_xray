@@ -1,4 +1,4 @@
-export type FuelType = 'EV' | 'CNG_FACTORY' | 'CNG_TWIN' | 'HYBRID' | 'RETROFIT_FALLBACK';
+export type FuelType = 'EV' | 'CNG_FACTORY' | 'CNG_TWIN' | 'HYBRID' | 'PETROL_BORON' | 'RETROFIT_FALLBACK';
 export type DamageZone = 'front' | 'rear' | 'left' | 'right' | 'roof';
 export type Orientation = 'upright' | 'side_left' | 'side_right' | 'inverted';
 export type SeatId = 'driver_rhd' | 'front_pass' | 'rear_left' | 'rear_right';

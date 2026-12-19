@@ -37,6 +37,11 @@
       - `'Apply continuous large-volume water to cool HV battery pack'`
       - `'Do NOT puncture, pry, or breach the HV battery casing'`
     - `spokenAlert`: Concise urgent `en`, `hi`, `ml` warnings.
+  - **Petrol / Boron SUV** (`vehicle.fuelType === 'PETROL_BORON'`):
+    - `waterRule: 'STANDARD_FOAM'`, `evacuationMeters: 20`
+    - `headline: 'PETROL / BORON FIRE — USE STANDARD FOAM & 20M PERIMETER'`
+    - `bullets`: Standard AFFF/foam suppression, 20m perimeter, watch for undeployed gas struts/inflators.
+    - `spokenAlert`: Concise `en`, `hi`, `ml` warnings.
 
 ---
 
@@ -67,7 +72,10 @@
 5. **Extreme-Crush Fallback:**
    - If 0 safe maneuvers remain: `selectedManeuver = null`, `orderedCuts = []`, `isConservativeFallback = true`, add `"EXTREME CRUSH: NO SAFE HYDRAULIC CUT — USE SPREADER / MANUAL PEEL ONLY"` to `safetyLocks`.
 6. **Mandatory `safetyLocks` & `<25 word` `spokenScript`:**
-   - `safetyLocks` always starts with `"PEEL & PEEK BEFORE EVERY CUT"`.
+   - `safetyLocks` MUST always include:
+     - `"PEEL & PEEK BEFORE EVERY CUT: Strip interior trim first"`
+     - `"5-10-20 AIRBAG STANDOFF: Assume undeployed inflators are live"`
+     - `"HV/CNG RESIDUAL RISK: Officer-in-Charge makes final call"`
    - `spokenScript` in `en`, `hi`, `ml` must be `< 25 words` each.
 
 ---

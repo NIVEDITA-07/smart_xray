@@ -33,7 +33,7 @@ If you place curtain `airbag_inflator` polygons along the roof rail (`y: 115..13
 2. `maruti_wagonr_scng.json` (`id: "maruti_wagonr_scng"`, `fuelType: "CNG_FACTORY"`, `prdVentDirection: "rear_up"`)
 3. `tata_punch_icng.json` (`id: "tata_punch_icng"`, `fuelType: "CNG_TWIN"`, `prdVentDirection: "underbody_rear"`)
 4. `mg_zs_iso.json` (`id: "mg_zs_iso"`, `fuelType: "EV"`, `prdVentDirection: "none"`)
-5. `mahindra_xuv700_suv.json` (`id: "mahindra_xuv700_suv"`, `fuelType: "HYBRID"`, `prdVentDirection: "none"`)
+5. `mahindra_xuv700_suv.json` (`id: "mahindra_xuv700_suv"`, `fuelType: "PETROL_BORON"`, `prdVentDirection: "none"`) — 6-Airbag Boron-Steel Highway SUV proving Smart X-Ray is useful even on modern non-EV/CNG SUVs.
 6. `retrofit_cng_fallback.json` (`id: "retrofit_cng_fallback"`, `fuelType: "RETROFIT_FALLBACK"`, `prdVentDirection: "rear_up"`)
 
 Every `ExtricationManeuver` MUST include `spokenSummary: { en: "...", hi: "...", ml: "..." }` (`< 25 words` each).

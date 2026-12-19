@@ -51,7 +51,7 @@ Each JSON must strictly conform to `VehicleProfile` in `src/types/schema.ts` and
    - Two hidden parallel twin-cylinders under boot tray (`cng_tank`, `#00B050`), rear twin shutoff valves (`priority: 1`), underbody CNG line, front 12V backup disconnect (`priority: 2`, `accessZone: "front"`), `prdVentDirection: "underbody_rear"`.
 4. **`mg_zs_iso.json`** (`fuelType: "EV"`):
    - Official ISO 17840 reference layout: 403.2V underfloor pack (`hv_battery`), front 12V negative disconnect (`priority: 1`, `accessZone: "front"`), right rear seat Manual Service Disconnect (MSD) (`priority: 2`, `accessZone: "right"`), boron A/B pillars, `prdVentDirection: "none"`.
-5. **`mahindra_xuv700_suv.json`** (`fuelType: "HYBRID"`):
+5. **`mahindra_xuv700_suv.json`** (`fuelType: "PETROL_BORON"`):
    - 6-Airbag Boron-Steel SUV: curtain inflators along left & right roof rails (`airbag_inflator`), boron A/B pillars (`boron_steel`), dual-stage fuel/48V cutoff (`priority: 1` front, `priority: 2` rear/right), petrol tank (`petrol_tank`), `prdVentDirection: "none"`.
 6. **`retrofit_cng_fallback.json`** (`fuelType: "RETROFIT_FALLBACK"`):
    - Aftermarket Local CNG Kit / Unlisted Wreck: wide conservative red/hazard zones across boot, underbody, and firewall; roof-only / high-pillar safe cuts + Peel & Peek; `prdVentDirection: "rear_up"`.

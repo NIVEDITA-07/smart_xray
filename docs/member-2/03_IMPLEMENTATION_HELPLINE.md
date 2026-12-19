@@ -36,7 +36,7 @@
 - If `waterRule === 'USE_LARGE_WATER'`: Blue/Cyan emergency screen, `CONTINUOUS LARGE VOLUME WATER`, `30m` upwind smoke zone, and bullets.
 
 ## 6. `src/components/PeelPeekBanner.tsx` & `GloveActionBar.tsx`
-- `PeelPeekBanner`: Sticky amber warning strip showing `plan.safetyLocks`.
+- `PeelPeekBanner`: Sticky amber warning strip showing `plan.safetyLocks` + `"PEEL & PEEK BEFORE EVERY CUT • OFFICER IN CHARGE DECIDES"` footer.
 - `GloveActionBar`: 4 giant `min-h-[60px]` bottom buttons:
   1. `CAR FLIPPED` (cycles `upright` → `side_left` → `side_right` → `inverted`)
   2. `LOCAL CNG KIT` (toggles `localCngRetrofitToggle`)

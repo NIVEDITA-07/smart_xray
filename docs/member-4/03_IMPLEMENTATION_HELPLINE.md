@@ -1,13 +1,13 @@
 # Member 4 — Implementation Helpline & Judge-Winning Blueprint
 
 ## 1. `README.md` Required Sections
-1. **Hero & Problem Statement:** Indian highway extrication gap for Fire & Rescue (101) & NHAI Highway Patrol (1033) — rising EVs, factory CNG, twin-cylinder iCNG, and unmapped aftermarket CNG retrofits.
+1. **Hero & Problem Statement:** Indian highway extrication gap for Fire & Rescue (101), NHAI Highway Patrol (1033), SDRF, and 108 crews — EV crashes nearly doubled (`5,594` in 2023 → `10,454` in 2025, PIB), `75L+` CNG vehicles (1 in 4 new cars sold), `3.23L` EVs in 2026, twin-cylinder iCNG, and unmapped aftermarket CNG retrofits.
 2. **Core Innovations (<5s Airplane Mode):**
    - Zero-Reading OLED UI (`>= 56px` glove targets)
    - Tap-the-Damage Crash-Aware Rerouting
    - Opposite-Water Rule (CNG vs EV Fire)
-   - Peel & Peek Safety Doctrine + Multilingual Walkie-Talkie Voice (`EN` / `HI` / `ML`)
-3. **Prior-Art Comparison Table:** Compare **Smart X-Ray** vs **Euro Rescue** vs **Bliksund CRS** (Offline Airplane Mode, Crash Rerouting, Indian CNG/iCNG/Retrofit, Opposite-Water Rule, RHD India Layout, Multilingual Voice, Cost).
+   - Peel & Peek Safety Doctrine (`5-10-20` airbag standoff, Officer-in-Charge final call) + Multilingual Walkie-Talkie Voice (`EN` / `HI` / `ML`)
+3. **Prior-Art Comparison Table:** Compare **Smart X-Ray** vs **Euro Rescue** vs **Bliksund CRS** vs **108/112 Dispatch Apps** (Offline Airplane Mode, Crash Rerouting, Indian CNG/iCNG/Retrofit, Opposite-Water Rule, RHD India Layout, Multilingual Voice, Cost).
 4. **Safety Verification Benchmark (`<!-- BENCHMARK_TABLE_PLACEHOLDER -->`)**
 5. **Honest Failure Modes & Mitigations (Rule 02):**
    - Unlisted/Aftermarket CNG Wrecks → Conservative Retrofit Fallback
@@ -15,7 +15,7 @@
    - Damaged Primary Shutoff → Priority 2/3 Auto-Promotion
    - Basic Hydraulic Cutter vs Boron Steel → Tool Warning + Relief Cut
 6. **Deployment Owner & Bharat NCAP 2.0 (Oct 2027) Alignment (Rule 04):**
-   - NHAI 1033 Patrol Tablets & State Fire Services (101), aligned with Bharat NCAP 2.0 Rescue QR & ISO 17840-1 rescue sheets.
+   - NHAI 1033 Patrol Tablets & State Fire Services (101) (`₹0` hardware cost), aligned with **Bharat NCAP 2.0 (AIS-197 Rev 1, Oct 2027)** introducing a **5% Post-Crash Safety pillar** rewarding OEM rescue sheets & mandatory curtain airbags.
 7. **Quick Start & Airplane-Mode Verification:** `npm install`, `npm run build`, `npm test`, `npm run preview`.
 
 ---
