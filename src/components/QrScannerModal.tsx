@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import jsQR from 'jsqr';
 import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  Loader2,
   QrCode,
+  ScanLine,
   Search,
   Wifi,
   Zap,
@@ -13,14 +16,6 @@ import type { SupportedLang } from '../audio/voiceCommander';
 import { TRANSLATIONS } from '../audio/i18n';
 import { triggerHaptic } from '../audio/hapticFeedback';
 import { isTwoOrThreeWheelerInput } from '../vision/qrPlateScanner';
-
-interface NativeBarcodeDetector {
-  detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
-}
-
-interface NativeBarcodeDetectorCtor {
-  new (options?: { formats?: string[] }): NativeBarcodeDetector;
-}
 
 interface QrScannerModalProps {
   isOpen: boolean;
@@ -52,13 +47,7 @@ const QUICK_DEMO_PLATES: { plate: string; label: string }[] = [
   { plate: 'DL-04-XUV-700', label: 'XUV700' },
 ];
 
-function getBarcodeDetectorCtor(): NativeBarcodeDetectorCtor | null {
-  if (typeof window === 'undefined') return null;
-  const ctor = (
-    window as unknown as { BarcodeDetector?: NativeBarcodeDetectorCtor }
-  ).BarcodeDetector;
-  return typeof ctor === 'function' ? ctor : null;
-}
+const INDIAN_PLATE_REGEX = /[A-Z]{2}\s*\d{1,2}\s*[A-Z]{0,3}\s*\d{1,4}/i;
 
 export function QrScannerModal({
   isOpen,
@@ -69,7 +58,6 @@ export function QrScannerModal({
   onVehicleMatched,
   onGreenEvPlateDetected,
   matchVehicle,
-  startScanner,
 }: QrScannerModalProps) {
   const [scanMode, setScanMode] = useState<ScanMode>('qr');
   const [showInternetNotice, setShowInternetNotice] = useState(false);
@@ -78,6 +66,8 @@ export function QrScannerModal({
   const [plateInput, setPlateInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [greenEvDetected, setGreenEvDetected] = useState(false);
+  const [isReadingPlate, setIsReadingPlate] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -87,12 +77,9 @@ export function QrScannerModal({
   });
 
   const t = TRANSLATIONS[lang];
-  const hasNativeDetector = getBarcodeDetectorCtor() !== null;
-  // Use single smooth native <video> stream whenever native BarcodeDetector exists OR in plate mode
-  const useNativeVideoStream = hasNativeDetector || scanMode === 'plate';
 
   const processCandidateText = useCallback(
-    (raw: string) => {
+    (raw: string, fromPlateOcr = false) => {
       const trimmed = raw.trim();
       if (!trimmed) return;
 
@@ -108,23 +95,26 @@ export function QrScannerModal({
         triggerHaptic(40);
         setStatusMessage(null);
         onVehicleMatched(found);
+      } else if (fromPlateOcr) {
+        setStatusMessage(
+          `Read plate "${trimmed}". Live MoRTH Vahan API requires govt 101/1033 agency key — select model or scan Rescue QR.`
+        );
       } else {
         setStatusMessage(
-          `No offline 4-wheeler match for "${trimmed}". Try a demo plate or browse models.`
+          `No offline 4-wheeler match for "${trimmed}". Live MoRTH Vahan lookup requires govt credentials — tap a demo plate or browse models.`
         );
       }
     },
     [matchVehicle, vehicles, plateMap, onVehicleMatched]
   );
 
-  // Smooth 30 FPS single camera stream (640x480) for native BarcodeDetector QR + Green EV plate check
+  // Single smooth 640x480 @ 30fps rear camera stream for BOTH jsQR decoding & Plate OCR
   useEffect(() => {
-    if (!isOpen || !useNativeVideoStream) return;
+    if (!isOpen) return;
 
     let active = true;
     let stream: MediaStream | null = null;
-    let qrTimer: number | null = null;
-    let plateTimer: number | null = null;
+    let scanTimer: number | null = null;
 
     const startSmoothCamera = async () => {
       if (
@@ -133,6 +123,7 @@ export function QrScannerModal({
         !navigator.mediaDevices.getUserMedia
       ) {
         if (active) {
+          setCameraReady(false);
           setStatusMessage('Camera unavailable — enter or tap a demo plate below.');
         }
         return;
@@ -159,56 +150,53 @@ export function QrScannerModal({
           video.srcObject = stream;
           await video.play().catch(() => {});
         }
+        setCameraReady(true);
         setStatusMessage(null);
 
-        // Hardware-accelerated QR decoding at 4 Hz (zero UI thread lag)
-        const DetectorCtor = getBarcodeDetectorCtor();
-        if (DetectorCtor && scanMode === 'qr') {
-          const detector = new DetectorCtor({ formats: ['qr_code'] });
-          qrTimer = window.setInterval(() => {
-            const v = videoRef.current;
-            if (!active || !v || v.readyState < 2) return;
-            void detector
-              .detect(v)
-              .then((codes) => {
-                if (!active || codes.length === 0) return;
-                const value = codes[0]?.rawValue?.trim();
-                if (!value) return;
-                const now = Date.now();
-                if (
-                  value === lastDecodedRef.current.text &&
-                  now - lastDecodedRef.current.at < 1500
-                ) {
-                  return;
-                }
+        scanTimer = window.setInterval(() => {
+          const v = videoRef.current;
+          const c = canvasRef.current;
+          if (!active || !v || !c || v.readyState < 2 || v.videoWidth === 0) {
+            return;
+          }
+          const ctx = c.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return;
+
+          if (scanMode === 'qr') {
+            // Fast, deterministic jsQR decoding on 320x240 frame (~4ms CPU, works 100% offline on all Android WebViews)
+            const w = 320;
+            const h = 240;
+            c.width = w;
+            c.height = h;
+            ctx.drawImage(v, 0, 0, w, h);
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const decoded = jsQR(imgData.data, w, h, {
+              inversionAttempts: 'attemptBoth',
+            });
+            if (decoded && decoded.data) {
+              const value = decoded.data.trim();
+              const now = Date.now();
+              if (
+                value &&
+                (value !== lastDecodedRef.current.text ||
+                  now - lastDecodedRef.current.at > 1500)
+              ) {
                 lastDecodedRef.current = { text: value, at: now };
-                processCandidateText(value);
-              })
-              .catch(() => {});
-          }, 260);
-        }
-
-        // Ultra-lightweight 48x24 Green EV plate sampler in Plate Mode (<0.2ms CPU)
-        if (scanMode === 'plate') {
-          plateTimer = window.setInterval(() => {
-            const v = videoRef.current;
-            const c = canvasRef.current;
-            if (!active || !v || !c || v.videoWidth === 0 || v.videoHeight === 0) {
-              return;
+                processCandidateText(value, false);
+              }
             }
-            const ctx = c.getContext('2d', { willReadFrequently: true });
-            if (!ctx) return;
-
+          } else {
+            // Ultra-lightweight 48x24 Green EV plate detector in Plate Mode
             const w = 48;
             const h = 24;
             c.width = w;
             c.height = h;
             ctx.drawImage(
               v,
-              v.videoWidth * 0.22,
-              v.videoHeight * 0.38,
-              v.videoWidth * 0.56,
-              v.videoHeight * 0.24,
+              v.videoWidth * 0.2,
+              v.videoHeight * 0.36,
+              v.videoWidth * 0.6,
+              v.videoHeight * 0.28,
               0,
               0,
               w,
@@ -223,11 +211,14 @@ export function QrScannerModal({
               if (g > 70 && g > r + 24 && g > b + 18) greenPx++;
             }
             setGreenEvDetected(greenPx / (w * h) >= 0.28);
-          }, 700);
-        }
+          }
+        }, 200);
       } catch {
         if (active) {
-          setStatusMessage('Camera unavailable — enter or tap a demo plate below.');
+          setCameraReady(false);
+          setStatusMessage(
+            'Camera permission denied or unavailable — enter or tap a demo plate below.'
+          );
         }
       }
     };
@@ -236,47 +227,75 @@ export function QrScannerModal({
 
     return () => {
       active = false;
-      if (qrTimer !== null) window.clearInterval(qrTimer);
-      if (plateTimer !== null) window.clearInterval(plateTimer);
+      if (scanTimer !== null) window.clearInterval(scanTimer);
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
     };
-  }, [isOpen, useNativeVideoStream, scanMode, processCandidateText]);
+  }, [isOpen, scanMode, processCandidateText]);
 
-  // Fallback html5-qrcode ONLY for desktop browsers without native BarcodeDetector
-  useEffect(() => {
-    if (!isOpen || useNativeVideoStream || scanMode !== 'qr') return;
+  // Real on-demand camera OCR for Number Plate Mode (Tesseract.js loaded lazily)
+  const handleCaptureAndReadPlate = async () => {
+    const v = videoRef.current;
+    if (!v || v.readyState < 2 || v.videoWidth === 0) {
+      setStatusMessage('Camera not ready yet — wait 1 second or enter plate manually.');
+      return;
+    }
 
-    let active = true;
-    let stopFn: (() => Promise<void>) | null = null;
+    triggerHaptic(35);
+    setIsReadingPlate(true);
+    setStatusMessage('Reading number plate from camera...');
 
-    startScanner(
-      'smart-xray-qr-reader',
-      (decodedText) => {
-        if (active) processCandidateText(decodedText);
-      },
-      (err) => {
-        if (active) setStatusMessage(err);
+    try {
+      const snap = document.createElement('canvas');
+      const sw = Math.round(v.videoWidth * 0.72);
+      const sh = Math.round(v.videoHeight * 0.32);
+      const sx = Math.round((v.videoWidth - sw) / 2);
+      const sy = Math.round((v.videoHeight - sh) / 2);
+      snap.width = sw;
+      snap.height = sh;
+
+      const ctx = snap.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Canvas unavailable');
+      ctx.drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      // High-contrast grayscale preprocessing for crisp license plate characters
+      const img = ctx.getImageData(0, 0, sw, sh);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const boosted = lum > 128 ? 255 : 0;
+        d[i] = boosted;
+        d[i + 1] = boosted;
+        d[i + 2] = boosted;
       }
-    )
-      .then((fn) => {
-        if (active) {
-          stopFn = fn;
-          setStatusMessage(null);
-        } else {
-          void fn();
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setStatusMessage('Camera unavailable — enter or tap a demo plate below.');
-        }
-      });
+      ctx.putImageData(img, 0, 0);
 
-    return () => {
-      active = false;
-      if (stopFn) void stopFn();
-    };
-  }, [isOpen, useNativeVideoStream, scanMode, startScanner, processCandidateText]);
+      const { recognize } = await import('tesseract.js');
+      const result = await recognize(snap, 'eng');
+      const rawText = (result.data.text || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9\s-]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const plateMatch = rawText.match(INDIAN_PLATE_REGEX);
+      const extracted = plateMatch ? plateMatch[0].replace(/\s+/g, '-') : rawText;
+
+      if (!extracted || extracted.length < 4) {
+        setStatusMessage(
+          'Could not read clear letters — hold plate steady in good light or type below.'
+        );
+      } else {
+        setPlateInput(extracted);
+        processCandidateText(extracted, true);
+      }
+    } catch {
+      setStatusMessage(
+        'Plate OCR needs internet on first run (to load OCR model). Type plate below or use offline QR.'
+      );
+    } finally {
+      setIsReadingPlate(false);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -328,6 +347,7 @@ export function QrScannerModal({
               onClick={() => {
                 setShowInternetNotice(false);
                 setGreenEvDetected(false);
+                setStatusMessage(null);
                 setScanMode('qr');
               }}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition-colors ${
@@ -344,6 +364,7 @@ export function QrScannerModal({
               onClick={() => {
                 triggerHaptic(25);
                 setGreenEvDetected(false);
+                setStatusMessage(null);
                 setScanMode('plate');
                 setShowInternetNotice(true);
               }}
@@ -365,21 +386,15 @@ export function QrScannerModal({
         <div className="mx-auto flex w-full max-w-xl flex-col gap-3.5">
           {/* Crisp Borderless 4:3 Camera Card */}
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#E2E8F0] bg-[#0F172A] shadow-sm">
-            {useNativeVideoStream ? (
-              <>
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  autoPlay
-                  style={{ transform: 'translateZ(0)' }}
-                  className="h-full w-full object-cover"
-                />
-                <canvas ref={canvasRef} className="hidden" />
-              </>
-            ) : (
-              <div id="smart-xray-qr-reader" className="h-full w-full" />
-            )}
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              style={{ transform: 'translateZ(0)' }}
+              className="h-full w-full object-cover"
+            />
+            <canvas ref={canvasRef} className="hidden" />
 
             {/* Whisper-Thin Minimal Viewfinder Reticle */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
@@ -405,6 +420,28 @@ export function QrScannerModal({
               )}
             </div>
           </div>
+
+          {/* Capture & Read Plate Button in Plate Mode */}
+          {scanMode === 'plate' && (
+            <button
+              type="button"
+              disabled={!cameraReady || isReadingPlate}
+              onClick={() => void handleCaptureAndReadPlate()}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#0F172A] text-sm font-extrabold text-white shadow-sm active:bg-slate-800 disabled:opacity-50"
+            >
+              {isReadingPlate ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span>READING PLATE...</span>
+                </>
+              ) : (
+                <>
+                  <ScanLine className="h-5 w-5" />
+                  <span>CAPTURE &amp; READ PLATE</span>
+                </>
+              )}
+            </button>
+          )}
 
           {/* Green EV Plate Live Pill */}
           {scanMode === 'plate' && greenEvDetected && (
@@ -438,7 +475,7 @@ export function QrScannerModal({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              processCandidateText(plateInput);
+              processCandidateText(plateInput, false);
             }}
             className="flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-sm"
           >
@@ -468,7 +505,7 @@ export function QrScannerModal({
                 <button
                   key={item.plate}
                   type="button"
-                  onClick={() => processCandidateText(item.plate)}
+                  onClick={() => processCandidateText(item.plate, false)}
                   className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#0F172A] active:bg-slate-200"
                 >
                   <span className="font-mono">{item.plate}</span>
