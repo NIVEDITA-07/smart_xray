@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
+import { DEMO_PLATE_MAP, VEHICLES } from '../src/data/vehicles';
 
 import {
   buildRetrofitCngHazards,
@@ -660,5 +661,111 @@ describe('5. Offline Rescue QR & Indian Plate Lookup (src/vision/qrPlateScanner.
 
     expect(errorReported.length).toBeGreaterThan(0);
     await expect(cleanup()).resolves.toBeUndefined();
+  });
+});
+
+describe('Real All-India Fleet Audit (263 Vehicles)', () => {
+  it('verifies 263 unique vehicles and 9 HERO-tagged prototypes first in VEHICLES', () => {
+    expect(VEHICLES.length).toBe(263);
+    expect(new Set(VEHICLES.map((v) => v.id)).size).toBe(263);
+    const heroes = VEHICLES.slice(0, 9);
+    expect(heroes.every((v) => v.sourceNote.startsWith('HERO ['))).toBe(true);
+    expect(
+      VEHICLES.some(
+        (v) =>
+          /VERIFIED BLUEPRINT/i.test(v.sourceNote) ||
+          /(?<!NOT )FIELD-CERTIFIED/i.test(v.sourceNote),
+      ),
+    ).toBe(false);
+  });
+
+  it('rejects fake plates and accurately matches all 9 hero QRs, 24 demo plates, and keywords', () => {
+    expect(matchVehicleFromInput('ZZ-99-FAKE-0000', VEHICLES, DEMO_PLATE_MAP)).toBeNull();
+    expect(matchVehicleFromInput('', VEHICLES, DEMO_PLATE_MAP)).toBeNull();
+    expect(matchVehicleFromInput('   ', VEHICLES, DEMO_PLATE_MAP)).toBeNull();
+    expect(matchVehicleFromInput('.*+?^${}()|[]\\', VEHICLES, DEMO_PLATE_MAP)).toBeNull();
+
+    const heroQrs: [string, string][] = [
+      ['KL-07-EV-2026', 'tata_nexon_ev'],
+      ['MH-12-CNG-4410', 'maruti_wagonr_scng'],
+      ['TN-09-ICNG-88', 'tata_punch_icng'],
+      ['KA-01-MG-4032', 'mg_zs_iso'],
+      ['DL-04-XUV-700', 'mahindra_xuv700_suv'],
+      ['MH-04-CNG-9012', 'maruti_ertiga_scng'],
+      ['GJ-05-CNG-4401', 'tata_ace_cng'],
+      ['DL-1P-CNG-7788', 'highway_cng_bus'],
+      ['UP-16-RETRO-99', 'retrofit_cng_fallback'],
+    ];
+    for (const [code, expectedId] of heroQrs) {
+      expect(matchVehicleFromInput(code, VEHICLES, DEMO_PLATE_MAP)?.id).toBe(expectedId);
+    }
+    for (const [plate, expectedId] of Object.entries(DEMO_PLATE_MAP)) {
+      expect(matchVehicleFromInput(plate, VEHICLES, DEMO_PLATE_MAP)?.id).toBe(expectedId);
+    }
+    expect(matchVehicleFromInput('nexon ev', VEHICLES, DEMO_PLATE_MAP)?.id).toBe('tata_nexon_ev');
+    expect(matchVehicleFromInput('swift cng', VEHICLES, DEMO_PLATE_MAP)?.id).toBe('maruti_swift_cng');
+    expect(matchVehicleFromInput('punch icng', VEHICLES, DEMO_PLATE_MAP)?.id).toBe('tata_punch_icng');
+    expect(matchVehicleFromInput('creta', VEHICLES, DEMO_PLATE_MAP)?.id).toBe('hyundai_creta_ice');
+    expect(matchVehicleFromInput('innova hycross', VEHICLES, DEMO_PLATE_MAP)?.id).toBe('toyota_innova_hycross_hybrid');
+  });
+
+  it('enforces Opposite-Water, STANDARD_FOAM, and EV+CNG co-hazard rules on real vehicles', () => {
+    const xuv = VEHICLES.find((v) => v.id === 'mahindra_xuv700_suv')!;
+    const nexon = VEHICLES.find((v) => v.id === 'tata_nexon_ev')!;
+    const base = {
+      damagedZones: [] as DamageZone[],
+      orientation: 'upright' as Orientation,
+      trappedSeat: 'driver_rhd' as const,
+      toolClass: 'basic_cutter' as const,
+      fireOrLeakActive: true,
+    };
+
+    const petrolFire = evaluateFireProtocol(xuv, { ...base, vehicleId: xuv.id, localCngRetrofitToggle: false });
+    expect(petrolFire.waterRule).toBe('STANDARD_FOAM');
+    expect(petrolFire.evacuationMeters).toBe(20);
+
+    const petrolRetroFire = evaluateFireProtocol(xuv, { ...base, vehicleId: xuv.id, localCngRetrofitToggle: true });
+    expect(petrolRetroFire.waterRule).toBe('DO_NOT_SPRAY_WATER');
+    expect(petrolRetroFire.evacuationMeters).toBe(100);
+    expect(petrolRetroFire.bullets.join(' ')).toMatch(/Officer-in-Charge/i);
+
+    const evRetroFire = evaluateFireProtocol(nexon, { ...base, vehicleId: nexon.id, localCngRetrofitToggle: true });
+    expect(evRetroFire.waterRule).toBe('DO_NOT_SPRAY_WATER');
+    expect(evRetroFire.evacuationMeters).toBe(100);
+    expect(evRetroFire.bullets.join(' ')).toMatch(/high-voltage battery|HV CO-HAZARD/i);
+  });
+
+  it('runs solver across all 263 real vehicles x 4 orientations x key damage states with 0 errors/overlaps', () => {
+    const orientations: Orientation[] = ['upright', 'side_left', 'side_right', 'inverted'];
+    const damageSets: DamageZone[][] = [[], ['front'], ['rear'], ['left'], ['right'], ['roof']];
+
+    for (const v of VEHICLES) {
+      for (const orientation of orientations) {
+        for (const damagedZones of damageSets) {
+          const plan = solveExtricationPlan(v, {
+            vehicleId: v.id,
+            damagedZones,
+            orientation,
+            trappedSeat: 'driver_rhd',
+            toolClass: 'basic_cutter',
+            localCngRetrofitToggle: false,
+            fireOrLeakActive: false,
+          });
+          const lethal = plan.effectiveHazards.filter((h) =>
+            [
+              'hv_battery', 'hv_cable', 'cng_tank', 'cng_line',
+              'petrol_tank', 'airbag_inflator', 'pretensioner',
+            ].includes(h.type),
+          );
+          for (const cut of plan.orderedCuts) {
+            expect(lethal.some((h) => segmentIntersectsPolygon(cut.start, cut.end, h.points))).toBe(false);
+            if (v.id === 'highway_cng_bus') {
+              expect(cut.accessZone).not.toBe('roof');
+            }
+          }
+          expect(plan.safetyLocks.join(' ')).toMatch(/PEEL & PEEK/i);
+        }
+      }
+    }
   });
 });

@@ -66,10 +66,10 @@ export function GloveActionBar({
           type="button"
           onClick={onToggleFire}
           aria-pressed={fireOrLeakActive}
-          className="flex h-16 items-center justify-center gap-2 rounded-xl bg-[#DC2626] px-2 text-[13px] font-extrabold text-white shadow-sm active:bg-red-800"
+          className="flex min-h-[64px] items-center justify-center gap-1.5 rounded-xl bg-[#DC2626] px-2 py-1 text-center text-[11px] font-extrabold leading-tight text-white shadow-sm active:bg-red-800 sm:text-[13px]"
         >
           <Flame className="h-5 w-5 shrink-0" />
-          <span className="truncate">{UI_LABELS.fireTitle[lang]}</span>
+          <span>{UI_LABELS.fireTitle[lang]}</span>
         </button>
 
         <button

@@ -104,7 +104,7 @@ export function XRayCanvas({
     <div className="flex flex-col gap-3">
       {/* Orientation Status + Mode Toggle Row */}
       <div className="flex gap-2">
-        <div className="flex h-14 shrink-0 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-extrabold text-[#0F172A]">
+        <div className="flex min-h-[64px] shrink-0 items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 text-xs font-extrabold text-[#0F172A]">
           <span
             className={`h-2.5 w-2.5 rounded-full ${
               isFlipped ? 'bg-[#DC2626]' : 'bg-[#16A34A]'
@@ -113,11 +113,11 @@ export function XRayCanvas({
           {ORIENTATION_SHORT[orientation]}
         </div>
 
-        <div className="flex h-14 flex-1 rounded-xl border border-[#E2E8F0] bg-white p-1">
+        <div className="flex min-h-[64px] flex-1 rounded-xl border border-[#E2E8F0] bg-white p-1">
           <button
             type="button"
             onClick={() => onChangeDisplayMode('traffic_light')}
-            className={`flex-1 rounded-lg text-[11px] font-extrabold transition-colors ${
+            className={`min-h-[56px] flex-1 rounded-lg px-1 text-[11px] font-extrabold transition-colors ${
               displayMode === 'traffic_light'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-slate-600'
@@ -128,7 +128,7 @@ export function XRayCanvas({
           <button
             type="button"
             onClick={() => onChangeDisplayMode('iso_17840')}
-            className={`flex-1 rounded-lg text-[11px] font-extrabold transition-colors ${
+            className={`min-h-[56px] flex-1 rounded-lg px-1 text-[11px] font-extrabold transition-colors ${
               displayMode === 'iso_17840'
                 ? 'bg-[#0F172A] text-white'
                 : 'text-slate-600'
@@ -163,7 +163,7 @@ export function XRayCanvas({
             type="button"
             onClick={() => setExpanded((e) => !e)}
             aria-label={expanded ? 'Fit blueprint to width' : 'Expand blueprint'}
-            className="-my-2 -mr-2 grid h-12 w-12 place-items-center text-[#0F172A] active:opacity-60"
+            className="-my-2 -mr-2 grid h-14 w-14 place-items-center text-[#0F172A] active:opacity-60"
           >
             <Maximize2 className="h-5 w-5" />
           </button>
@@ -286,37 +286,64 @@ export function XRayCanvas({
               })}
 
               {/* Hazard Polygons from Schema */}
-              {effectiveHazards.map((hazard) => {
-                const isTraffic = displayMode === 'traffic_light';
-                const fill = isTraffic ? '#DC2626' : hazard.isoColor;
-                const center = getPolygonCenter(hazard.points);
-                return (
-                  <g key={hazard.id} pointerEvents="none">
-                    <polygon
-                      points={toPointsAttr(hazard.points)}
-                      fill={fill}
-                      fillOpacity={isTraffic ? 0.82 : 0.72}
-                      stroke={isTraffic ? '#991B1B' : '#0F172A'}
-                      strokeWidth="3"
-                    />
-                    <text
-                      x={center.x}
-                      y={center.y + 6}
-                      textAnchor="middle"
-                      fontSize="16"
-                      fontWeight="800"
-                      fill="#FFFFFF"
-                      style={{
-                        paintOrder: 'stroke',
-                        stroke: '#0F172A',
-                        strokeWidth: '3px',
-                      }}
-                    >
-                      {hazard.label}
-                    </text>
-                  </g>
-                );
-              })}
+              {(() => {
+                const placedCenters: { x: number; y: number }[] = [];
+                const SHORT_LABELS: Record<string, string> = {
+                  hv_battery: 'HV PACK',
+                  hv_cable: 'HV CABLE',
+                  lv_battery: '12V',
+                  cng_tank: 'CNG TANK',
+                  cng_line: 'CNG LINE',
+                  petrol_tank: 'FUEL',
+                  airbag_inflator: 'AIRBAG',
+                  pretensioner: 'PRE-T',
+                  boron_steel: 'BORON',
+                };
+                return effectiveHazards.map((hazard) => {
+                  const isTraffic = displayMode === 'traffic_light';
+                  const fill = isTraffic ? '#DC2626' : hazard.isoColor;
+                  const center = getPolygonCenter(hazard.points);
+                  const xs = hazard.points.map((p) => p.x);
+                  const ys = hazard.points.map((p) => p.y);
+                  const bw = Math.max(...xs) - Math.min(...xs);
+                  const bh = Math.max(...ys) - Math.min(...ys);
+                  const shortText = SHORT_LABELS[hazard.type] ?? '';
+                  const collides = placedCenters.some(
+                    (c) => Math.abs(c.x - center.x) < 90 && Math.abs(c.y - center.y) < 24
+                  );
+                  const showLabel = bw >= 48 && bh >= 16 && shortText.length > 0 && !collides;
+                  if (showLabel) placedCenters.push(center);
+                  const labelSize = Math.max(10, Math.min(15, bh * 0.62, (bw / Math.max(shortText.length, 1)) * 1.35));
+                  return (
+                    <g key={hazard.id} pointerEvents="none">
+                      <polygon
+                        points={toPointsAttr(hazard.points)}
+                        fill={fill}
+                        fillOpacity={isTraffic ? 0.82 : 0.72}
+                        stroke={isTraffic ? '#991B1B' : '#0F172A'}
+                        strokeWidth="3"
+                      />
+                      {showLabel && (
+                        <text
+                          x={center.x}
+                          y={center.y + labelSize * 0.36}
+                          textAnchor="middle"
+                          fontSize={labelSize}
+                          fontWeight="800"
+                          fill="#FFFFFF"
+                          style={{
+                            paintOrder: 'stroke',
+                            stroke: '#0F172A',
+                            strokeWidth: '2.5px',
+                          }}
+                        >
+                          {shortText}
+                        </text>
+                      )}
+                    </g>
+                  );
+                });
+              })()}
 
               {/* Interactive Seat Icons */}
               {SEATS.map((seat) => {
@@ -358,11 +385,17 @@ export function XRayCanvas({
                       fill={isTrapped ? '#FFFFFF' : '#94A3B8'}
                     />
                     {isTrapped ? (
-                      <g>
+                      <g
+                        transform={
+                          orientation === 'inverted'
+                            ? `rotate(180 ${seat.x} ${seat.y + 47})`
+                            : undefined
+                        }
+                      >
                         <rect
-                          x={seat.x - 52}
+                          x={seat.x - 56}
                           y={seat.y + 34}
-                          width="104"
+                          width="112"
                           height="26"
                           rx="6"
                           fill="#0F172A"
@@ -371,7 +404,7 @@ export function XRayCanvas({
                           x={seat.x}
                           y={seat.y + 52}
                           textAnchor="middle"
-                          fontSize="18"
+                          fontSize="14"
                           fontWeight="800"
                           fill="#FFFFFF"
                         >
@@ -383,9 +416,14 @@ export function XRayCanvas({
                         x={seat.x}
                         y={seat.y + 52}
                         textAnchor="middle"
-                        fontSize="18"
+                        fontSize="14"
                         fontWeight="800"
                         fill="#475569"
+                        transform={
+                          orientation === 'inverted'
+                            ? `rotate(180 ${seat.x} ${seat.y + 47})`
+                            : undefined
+                        }
                       >
                         {seat.label}
                       </text>
@@ -434,6 +472,11 @@ export function XRayCanvas({
                       fontSize="30"
                       fontWeight="800"
                       fill="#FFFFFF"
+                      transform={
+                        orientation === 'inverted'
+                          ? `rotate(180 ${midX} ${midY})`
+                          : undefined
+                      }
                     >
                       {i + 1}
                     </text>
@@ -465,11 +508,18 @@ export function XRayCanvas({
                     stroke="#0F172A"
                     strokeWidth="4.5"
                   />
-                  <g className="sx-pulse">
+                  <g
+                    className="sx-pulse"
+                    transform={
+                      orientation === 'inverted'
+                        ? `rotate(180 ${Math.max(150, Math.min(850, activeShutoff.position.x))} ${Math.min(464, activeShutoff.position.y + 49)})`
+                        : undefined
+                    }
+                  >
                     <rect
-                      x={Math.max(20, Math.min(760, activeShutoff.position.x - 110))}
+                      x={Math.max(16, Math.min(716, activeShutoff.position.x - 134))}
                       y={Math.min(445, activeShutoff.position.y + 30)}
-                      width="220"
+                      width="268"
                       height="38"
                       rx="8"
                       fill="#FACC15"
@@ -477,14 +527,14 @@ export function XRayCanvas({
                       strokeWidth="3"
                     />
                     <text
-                      x={Math.max(130, Math.min(870, activeShutoff.position.x))}
-                      y={Math.min(471, activeShutoff.position.y + 56)}
+                      x={Math.max(150, Math.min(850, activeShutoff.position.x))}
+                      y={Math.min(470, activeShutoff.position.y + 55)}
                       textAnchor="middle"
-                      fontSize="19"
+                      fontSize="15"
                       fontWeight="800"
                       fill="#0F172A"
                     >
-                      P{activeShutoff.priority}: {activeShutoff.label.slice(0, 18)}
+                      P{activeShutoff.priority}: {activeShutoff.label.length > 22 ? `${activeShutoff.label.slice(0, 21)}…` : activeShutoff.label}
                     </text>
                   </g>
                 </g>

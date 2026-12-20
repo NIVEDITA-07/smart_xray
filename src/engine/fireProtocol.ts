@@ -49,21 +49,38 @@ export function evaluateFireProtocol(
           ? 'rear-upward boot vent axis'
           : 'rear/underbody vent axis (unverified retrofit routing)';
 
+    const isEvOrHybridCoHazard =
+      vehicle.fuelType === 'EV' || vehicle.fuelType === 'HYBRID';
+
+    // Primary references: NVFC NGV Training, Cummins/Agility CNG First Responder Guides, USDOT ERG Guide 115.
+    const bullets = [
+      'IF fire impinges on CNG cylinders or is gas-fed: DO NOT spray water on cylinders/T-PRDs (~100–110°C activation — cooling risks violent rupture).',
+      `Evacuate 100 m (330 ft) immediately; expect a 15–30 ft jet flame along the ${ventAxis}. Protect exposures and let venting gas burn out.`,
+      'Approach ONLY at 45° upwind angle if safe. Small fires NOT involving CNG cylinders follow standard vehicle-fire tactics under Officer-in-Charge.',
+      ...(isEvOrHybridCoHazard
+        ? ['EV / HYBRID HV CO-HAZARD: Do NOT breach, puncture, or pry open the high-voltage battery pack alongside the CNG hazard.']
+        : []),
+      'Refs: NVFC NGV Training • Cummins/Agility CNG Guides • USDOT ERG Guide 115.',
+    ];
+
     return {
       active: true,
       waterRule: 'DO_NOT_SPRAY_WATER',
       evacuationMeters: 100,
-      headline: 'DO NOT SPRAY WATER — CNG FIRE / GAS LEAK',
-      bullets: [
-        'Evacuate all personnel & bystanders 100 meters immediately.',
-        'PRD 104°C cooling blast warning: spraying water cools the thermal relief device and risks violent cylinder rupture.',
-        `Expect a 15–30 ft high-velocity jet flame along the ${ventAxis}.`,
-        'Approach ONLY at 45° upwind angle — never from rear/vent axis; let controlled gas burn off or shut manual valve if safe.',
-      ],
+      headline: isEvOrHybridCoHazard
+        ? 'DO NOT SPRAY WATER ON CNG CYLINDERS — EV + CNG CO-HAZARD'
+        : 'DO NOT SPRAY WATER ON CNG CYLINDERS — GAS / PRD FIRE',
+      bullets,
       spokenAlert: {
-        en: 'CNG fire! Do not spray water on cylinder. Evacuate 100 meters now. Approach 45 degrees upwind only.',
-        hi: 'सीएनजी आग! सिलेंडर पर पानी न डालें। तुरंत 100 मीटर दूर हटें। केवल 45 डिग्री हवा की तरफ से आएं।',
-        ml: 'സിഎൻജി തീ! സിലിണ്ടറിൽ വെള്ളം ഒഴിക്കരുത്. ഉടൻ 100 മീറ്റർ മാറുക. 45 ഡിഗ്രി കോണിലൂടെ മാത്രം സമീപിക്കുക.',
+        en: isEvOrHybridCoHazard
+          ? 'CNG and EV hazard! Do not spray water on cylinder or breach battery. Evacuate 100 meters upwind.'
+          : 'CNG cylinder fire! Do not spray water on cylinder. Evacuate 100 meters now. Approach 45 degrees upwind only.',
+        hi: isEvOrHybridCoHazard
+          ? 'सीएनजी और ईवी खतरा! सिलेंडर पर पानी न डालें और बैटरी न तोड़ें। 100 मीटर दूर हटें।'
+          : 'सीएनजी आग! सिलेंडर पर पानी न डालें। तुरंत 100 मीटर दूर हटें। केवल 45 डिग्री हवा की तरफ से आएं।',
+        ml: isEvOrHybridCoHazard
+          ? 'സിഎൻജി ഇവി അപകടം! സിലിണ്ടറിൽ വെള്ളം ഒഴിക്കരുത്, ബാറ്ററി പൊളിക്കരുത്. 100 മീറ്റർ മാറുക.'
+          : 'സിഎൻജി തീ! സിലിണ്ടറിൽ വെള്ളം ഒഴിക്കരുത്. ഉടൻ 100 മീറ്റർ മാറുക. 45 ഡിഗ്രി കോണിലൂടെ മാത്രം സമീപിക്കുക.',
       },
     };
   }

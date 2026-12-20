@@ -22,13 +22,9 @@ import { VehiclePicker } from './components/VehiclePicker';
 import { XRayCanvas, type DisplayMode } from './components/XRayCanvas';
 
 // === MERGE SWAP ZONE ===
-import {
-  STUB_VEHICLES as VEHICLES,
-  STUB_PLATE_MAP as DEMO_PLATE_MAP,
-  stubSolveExtricationPlan as solveExtricationPlan,
-  stubMatchVehicleFromInput as matchVehicleFromInput,
-  stubStartQrScanner as startQrScanner,
-} from './components/_devStub';
+import { VEHICLES, DEMO_PLATE_MAP } from './data/vehicles';
+import { solveExtricationPlan } from './engine/solver';
+import { matchVehicleFromInput, startQrScanner } from './vision/qrPlateScanner';
 // =======================
 
 type AppScreen = 'home' | 'models' | 'cockpit';
@@ -224,9 +220,9 @@ export default function App() {
           </header>
 
           {/* Main Scrollable Cockpit Body */}
-          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 p-4">
+          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 p-4 pb-6">
             {/* Tool Class Segmented Toggle */}
-            <div className="flex h-14 rounded-xl border border-[#E2E8F0] bg-white p-1">
+            <div className="flex min-h-[64px] rounded-xl border border-[#E2E8F0] bg-white p-1">
               {(
                 [
                   ['basic_cutter', 'Basic Cutter'],
@@ -237,7 +233,7 @@ export default function App() {
                   key={id}
                   type="button"
                   onClick={() => setToolClass(id)}
-                  className={`flex-1 rounded-lg text-xs font-extrabold transition-colors ${
+                  className={`min-h-[56px] flex-1 rounded-lg px-2 text-xs font-extrabold transition-colors ${
                     toolClass === id
                       ? 'bg-[#0F172A] text-white'
                       : 'text-slate-600'

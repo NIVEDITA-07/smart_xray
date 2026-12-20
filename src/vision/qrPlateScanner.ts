@@ -165,14 +165,18 @@ export function matchVehicleFromPlateOrQuery(
     }
   }
 
-  // 4. Plate prefix match (e.g., partial plate "KL-07-EV" or "TN09ICNG")
-  if (normalizedQuery.length >= 4) {
+  // 4. Generic Indian-style registration plate guard: if it looks like a full plate
+  //    (e.g., ZZ-99-FAKE-0000) and missed exact plateMap / qrCodes, return null instead
+  //    of fuzzy-matching letters (like "ZZ") inside unrelated vehicle names (like "BREZZA").
+  const INDIAN_PLATE_RE = /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{3,4}$/;
+  if (INDIAN_PLATE_RE.test(normalizedQuery)) {
+    return null;
+  }
+
+  // 4b. Plate prefix match (only for short partial plate queries, not full fake plates)
+  if (normalizedQuery.length >= 4 && normalizedQuery.length <= 10) {
     const prefixMatches = normalizedPlates
-      .filter(
-        (entry) =>
-          entry.normPlate.startsWith(normalizedQuery) ||
-          normalizedQuery.startsWith(entry.normPlate),
-      )
+      .filter((entry) => entry.normPlate.startsWith(normalizedQuery))
       .sort((a, b) => b.normPlate.length - a.normPlate.length);
 
     for (const hit of prefixMatches) {
@@ -189,11 +193,12 @@ export function matchVehicleFromPlateOrQuery(
     }
   }
 
-  // 5. Offline keyword / name / brand fallback ("nexon", "wagon", "punch", "zs", "xuv", "retrofit")
+  // 5. Offline whole-word/token keyword fallback ("nexon ev", "swift cng", "punch icng", "creta", "innova hycross")
+  const SHORT_MODEL_TOKENS = new Set(['ev', 'mg', 'zs', 'i10', 'i20', 'c3', 'c5', 'q3', 'q7', 'q8', 'x1', 'x5', 'i4', 'be', '6']);
   const queryWords = trimmed
     .toLowerCase()
     .split(/[^a-z0-9]+/)
-    .filter((w) => w.length >= 2);
+    .filter((w) => w.length >= 3 || SHORT_MODEL_TOKENS.has(w));
 
   if (queryWords.length === 0) {
     return null;
@@ -203,24 +208,32 @@ export function matchVehicleFromPlateOrQuery(
   let bestScore = 0;
 
   for (const vehicle of vehicles) {
-    const haystack = `${vehicle.name} ${vehicle.brand} ${vehicle.id} ${vehicle.fuelType}`
+    const rawHaystack = `${vehicle.name} ${vehicle.brand} ${vehicle.id} ${vehicle.fuelType}`
       .toLowerCase();
-    const compactHaystack = haystack.replace(/[^a-z0-9]/g, '');
+    const tokens = new Set(rawHaystack.split(/[^a-z0-9]+/).filter(Boolean));
+    const compactHaystack = rawHaystack.replace(/[^a-z0-9]/g, '');
 
     let score = 0;
-    if (
-      normalizedQuery.length >= 3 &&
-      compactHaystack.includes(normalizedQuery.toLowerCase())
-    ) {
-      score += 5;
-    }
+    let matchedWords = 0;
 
     for (const word of queryWords) {
-      if (haystack.includes(word)) {
+      if (tokens.has(word)) {
+        score += 3;
+        matchedWords++;
+      } else if (word.length >= 4 && [...tokens].some((tk) => tk.startsWith(word))) {
         score += 2;
-      } else if (compactHaystack.includes(word)) {
-        score += 1.5;
+        matchedWords++;
       }
+    }
+
+    // Bonus when all query words matched (prefers "swift cng" over "swift petrol")
+    if (matchedWords === queryWords.length && queryWords.length > 1) {
+      score += 4;
+    }
+
+    // Extra tie-breaker for full normalized query match in compact id/name
+    if (normalizedQuery.length >= 4 && compactHaystack.includes(normalizedQuery.toLowerCase()) && matchedWords > 0) {
+      score += 1.5;
     }
 
     if (score > bestScore) {
@@ -233,7 +246,7 @@ export function matchVehicleFromPlateOrQuery(
     return {
       vehicle: bestVehicle,
       matchType: 'name_query',
-      confidence: Math.min(0.8, 0.4 + bestScore * 0.08),
+      confidence: Math.min(0.8, 0.4 + bestScore * 0.06),
       matchedToken: bestVehicle.name,
       latencyMs: nowMs() - t0,
     };

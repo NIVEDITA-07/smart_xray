@@ -61,10 +61,10 @@ function CngDiagram() {
       <path d="M200 170 L330 150 L330 190 Z" fill="#EA580C" fillOpacity="0.82" />
       <path d="M200 170 L300 160 L300 180 Z" fill="#FACC15" />
       <text
-        x="320"
-        y="140"
+        x="308"
+        y="138"
         textAnchor="middle"
-        fontSize="12"
+        fontSize="11"
         fontWeight="800"
         fill="#C2410C"
       >
@@ -83,12 +83,12 @@ function CngDiagram() {
         markerEnd="url(#sxArrowGreen)"
       />
       <text
-        x="95"
-        y="255"
-        fontSize="13"
+        x="88"
+        y="262"
+        fontSize="11"
         fontWeight="800"
         fill="#15803D"
-        transform="rotate(-45 95 255)"
+        transform="rotate(-45 88 262)"
       >
         45° UPWIND APPROACH
       </text>
@@ -181,16 +181,91 @@ function EvDiagram({ meters }: { meters: number }) {
       <text x="14" y="60" fontSize="12" fontWeight="800" fill="#0369A1">
         WATER FLOOD
       </text>
-      <rect x="105" y="290" width="190" height="32" rx="8" fill="#0F172A" />
+      <rect x="70" y="289" width="260" height="34" rx="8" fill="#0F172A" />
       <text
         x="200"
-        y="311"
+        y="310"
         textAnchor="middle"
-        fontSize="13"
+        fontSize="12"
         fontWeight="800"
         fill="#FFFFFF"
       >
         DO NOT BREACH BATTERY PACK
+      </text>
+      <text x="14" y="326" fontSize="12" fontWeight="800" fill="#475569">
+        ← WIND
+      </text>
+    </svg>
+  );
+}
+
+function FoamDiagram({ meters }: { meters: number }) {
+  return (
+    <svg
+      viewBox="0 0 400 340"
+      className="w-full"
+      role="img"
+      aria-label={`Standard vehicle fire foam suppression and ${meters}m upwind perimeter`}
+    >
+      <defs>
+        <marker
+          id="sxArrowAmber"
+          markerWidth="8"
+          markerHeight="8"
+          refX="5"
+          refY="4"
+          orient="auto"
+        >
+          <path d="M0 0L8 4L0 8z" fill="#D97706" />
+        </marker>
+      </defs>
+      <circle
+        cx="200"
+        cy="170"
+        r="142"
+        fill="#F59E0B"
+        fillOpacity="0.08"
+        stroke="#D97706"
+        strokeWidth="3"
+        strokeDasharray="10 8"
+      />
+      <text
+        x="200"
+        y="30"
+        textAnchor="middle"
+        fontSize="15"
+        fontWeight="800"
+        fill="#92400E"
+      >
+        {meters} M STANDARD ISOLATION ZONE
+      </text>
+      <rect x="160" y="150" width="80" height="40" rx="10" fill="#0F172A" />
+      <rect x="174" y="160" width="52" height="20" rx="4" fill="#94A3B8" />
+      {[0, 1, 2].map((i) => (
+        <path
+          key={i}
+          d={`M36 ${[100, 165, 240][i]} Q95 ${[115, 168, 225][i]} 154 ${[154, 170, 186][i]}`}
+          stroke="#D97706"
+          strokeWidth="8"
+          fill="none"
+          strokeLinecap="round"
+          className="sx-dash"
+          markerEnd="url(#sxArrowAmber)"
+        />
+      ))}
+      <text x="16" y="72" fontSize="12" fontWeight="800" fill="#92400E">
+        AFFF FOAM
+      </text>
+      <rect x="64" y="289" width="272" height="34" rx="8" fill="#0F172A" />
+      <text
+        x="200"
+        y="310"
+        textAnchor="middle"
+        fontSize="12"
+        fontWeight="800"
+        fill="#FFFFFF"
+      >
+        STANDARD FOAM — WATCH AIRBAGS
       </text>
       <text x="14" y="326" fontSize="12" fontWeight="800" fill="#475569">
         ← WIND
@@ -210,11 +285,15 @@ export function FireBlastOverlay({
 
   const isNoWater = fireProtocol.waterRule === 'DO_NOT_SPRAY_WATER';
   const isLargeWater = fireProtocol.waterRule === 'USE_LARGE_WATER';
+  const isEvCngCoHazard =
+    isNoWater && (vehicle.fuelType === 'EV' || vehicle.fuelType === 'HYBRID');
   const bgColor = isNoWater ? '#DC2626' : isLargeWater ? '#0284C7' : '#D97706';
 
   const badgeText = isNoWater
     ? `EVACUATE ${fireProtocol.evacuationMeters} METERS`
-    : `${fireProtocol.evacuationMeters}M UPWIND SMOKE ZONE`;
+    : isLargeWater
+      ? `${fireProtocol.evacuationMeters}M UPWIND SMOKE ZONE`
+      : `${fireProtocol.evacuationMeters}M STANDARD PERIMETER`;
 
   return (
     <div
@@ -266,12 +345,20 @@ export function FireBlastOverlay({
             {badgeText}
           </div>
 
+          {isEvCngCoHazard && (
+            <div className="rounded-xl border-2 border-amber-300 bg-amber-400 px-3.5 py-2.5 text-sm font-extrabold text-[#0F172A] shadow-sm">
+              EV / HYBRID + CNG CO-HAZARD: Do NOT spray water on CNG cylinders AND do NOT breach the HV battery pack.
+            </div>
+          )}
+
           {/* Tactical Diagram */}
           <div className="rounded-2xl bg-white p-2 shadow-sm">
             {isNoWater ? (
               <CngDiagram />
-            ) : (
+            ) : isLargeWater ? (
               <EvDiagram meters={fireProtocol.evacuationMeters} />
+            ) : (
+              <FoamDiagram meters={fireProtocol.evacuationMeters} />
             )}
           </div>
 

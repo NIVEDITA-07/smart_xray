@@ -169,7 +169,7 @@ export function VehiclePicker({
             <button
               type="button"
               onClick={cycleLang}
-              className="flex h-11 min-w-[48px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#0F172A]"
+              className="flex h-14 min-w-[56px] items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#0F172A]"
             >
               {currentShortLang}
             </button>
@@ -177,7 +177,7 @@ export function VehiclePicker({
 
           {/* Sticky Search + Brand + Fuel Filters */}
           <div className="mx-auto flex w-full max-w-xl flex-col gap-2.5 bg-white px-4 pb-3">
-            <div className="flex h-14 items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5">
+            <div className="flex min-h-[60px] items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1">
               <Search className="h-5 w-5 shrink-0 text-slate-500" />
               <input
                 type="text"
@@ -191,9 +191,9 @@ export function VehiclePicker({
                   type="button"
                   onClick={() => setListQuery('')}
                   aria-label="Clear search"
-                  className="grid h-9 w-9 place-items-center rounded-lg bg-slate-200/80 text-slate-700"
+                  className="grid h-14 w-14 -mr-2 place-items-center rounded-lg bg-slate-200/80 text-slate-700"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-5 w-5" />
                 </button>
               )}
             </div>
@@ -205,7 +205,7 @@ export function VehiclePicker({
                   key={b}
                   type="button"
                   onClick={() => setSelectedBrand(b)}
-                  className={`h-12 shrink-0 rounded-full border px-5 text-xs font-extrabold tracking-wider transition-colors ${
+                  className={`h-14 shrink-0 rounded-full border px-5 text-xs font-extrabold tracking-wider transition-colors ${
                     selectedBrand === b
                       ? 'border-[#0F172A] bg-[#0F172A] text-white'
                       : 'border-[#E2E8F0] bg-white text-[#0F172A]'
@@ -223,7 +223,7 @@ export function VehiclePicker({
                   key={f}
                   type="button"
                   onClick={() => setListFuel(f)}
-                  className={`h-12 shrink-0 rounded-full border px-5 text-xs font-extrabold tracking-wider transition-colors ${
+                  className={`h-14 shrink-0 rounded-full border px-5 text-xs font-extrabold tracking-wider transition-colors ${
                     listFuel === f
                       ? 'border-[#0F172A] bg-[#0F172A] text-white'
                       : 'border-[#E2E8F0] bg-white text-[#0F172A]'
@@ -319,14 +319,14 @@ export function VehiclePicker({
           <div
             role="group"
             aria-label="Language selector"
-            className="flex h-14 rounded-xl border border-[#E2E8F0] bg-white p-1"
+            className="flex min-h-[64px] rounded-xl border border-[#E2E8F0] bg-white p-1"
           >
             {LANG_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => onChangeLang(item.id)}
-                className={`flex-1 rounded-lg text-xs font-extrabold transition-colors ${
+                className={`min-h-[56px] flex-1 rounded-lg px-1 text-xs font-extrabold transition-colors ${
                   lang === item.id
                     ? 'bg-[#0F172A] text-white'
                     : 'text-slate-600 hover:text-[#0F172A]'
