@@ -730,27 +730,29 @@ export function QrScannerModal({
             </button>
           </form>
 
-          {/* Minimal Demo Plate Chips */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-sm">
-            <div className="mb-2 text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">
-              {t.demoPlatesLabel}
+          {/* Offline QR Demo Chips (Hidden in Live Number Plate Mode) */}
+          {scanMode === 'qr' && (
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-sm">
+              <div className="mb-2 text-[10px] font-extrabold tracking-wider text-slate-500 uppercase">
+                {t.demoPlatesLabel}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_DEMO_PLATES.map((item) => (
+                  <button
+                    key={item.plate}
+                    type="button"
+                    onClick={() => processCandidateText(item.plate, false)}
+                    className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#0F172A] active:bg-slate-200"
+                  >
+                    <span className="font-mono">{item.plate}</span>
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {QUICK_DEMO_PLATES.map((item) => (
-                <button
-                  key={item.plate}
-                  type="button"
-                  onClick={() => processCandidateText(item.plate, false)}
-                  className="flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#0F172A] active:bg-slate-200"
-                >
-                  <span className="font-mono">{item.plate}</span>
-                  <span className="text-[11px] font-semibold text-slate-500">
-                    {item.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       </div>
 
