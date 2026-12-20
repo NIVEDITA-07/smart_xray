@@ -4,11 +4,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   Camera,
+  CheckCircle2,
+  Flashlight,
+  FlashlightOff,
   Loader2,
   QrCode,
   ScanLine,
   Search,
-  Wifi,
+  ShieldCheck,
   Zap,
 } from 'lucide-react';
 import type { VehicleProfile } from '../types/schema';
@@ -38,6 +41,21 @@ interface QrScannerModalProps {
 }
 
 type ScanMode = 'qr' | 'plate';
+type AgencyCode = '101_FIRE' | '1033_NHAI' | '112_SDRF';
+
+interface MorthAuthSession {
+  agency: AgencyCode;
+  officerId: string;
+  hasApiKey: boolean;
+}
+
+const MORTH_AUTH_STORAGE_KEY = 'smart_xray_morth_auth_v1';
+
+const AGENCY_LABELS: Record<AgencyCode, string> = {
+  '101_FIRE': '101 State Fire & Rescue',
+  '1033_NHAI': '1033 NHAI Highway Patrol',
+  '112_SDRF': '112 ERSS / SDRF',
+};
 
 const QUICK_DEMO_PLATES: { plate: string; label: string }[] = [
   { plate: 'KL-07-EV-2026', label: 'Nexon EV' },
@@ -48,6 +66,25 @@ const QUICK_DEMO_PLATES: { plate: string; label: string }[] = [
 ];
 
 const INDIAN_PLATE_REGEX = /[A-Z]{2}\s*\d{1,2}\s*[A-Z]{0,3}\s*\d{1,4}/i;
+
+function loadSavedMorthAuth(): MorthAuthSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(MORTH_AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<MorthAuthSession>;
+    if (parsed.agency && parsed.officerId) {
+      return {
+        agency: parsed.agency,
+        officerId: parsed.officerId,
+        hasApiKey: Boolean(parsed.hasApiKey),
+      };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
 
 export function QrScannerModal({
   isOpen,
@@ -60,7 +97,7 @@ export function QrScannerModal({
   matchVehicle,
 }: QrScannerModalProps) {
   const [scanMode, setScanMode] = useState<ScanMode>('qr');
-  const [showInternetNotice, setShowInternetNotice] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [showFourWheelerOnlyModal, setShowFourWheelerOnlyModal] =
     useState(false);
   const [plateInput, setPlateInput] = useState('');
@@ -69,8 +106,24 @@ export function QrScannerModal({
   const [isReadingPlate, setIsReadingPlate] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
 
+  // Flashlight / Auto-Torch state
+  const [torchSupported, setTorchSupported] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [torchAutoTriggered, setTorchAutoTriggered] = useState(false);
+
+  // MoRTH / Vahan Responder Authorization state
+  const [morthAuth, setMorthAuth] = useState<MorthAuthSession | null>(() =>
+    loadSavedMorthAuth()
+  );
+  const [authAgency, setAuthAgency] = useState<AgencyCode>('101_FIRE');
+  const [authOfficerId, setAuthOfficerId] = useState('');
+  const [authApiKey, setAuthApiKey] = useState('');
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoTrackRef = useRef<MediaStreamTrack | null>(null);
+  const torchOnRef = useRef<boolean>(false);
+  const manualTorchOverrideRef = useRef<boolean>(false);
   const lastDecodedRef = useRef<{ text: string; at: number }>({
     text: '',
     at: 0,
@@ -78,12 +131,40 @@ export function QrScannerModal({
 
   const t = TRANSLATIONS[lang];
 
+  const applyTorchState = useCallback(
+    async (nextState: boolean, isAuto: boolean) => {
+      const track = videoTrackRef.current;
+      if (!track) return;
+      // Never re-enable if flashlight is already ON
+      if (nextState && torchOnRef.current) return;
+      if (!nextState && !torchOnRef.current) return;
+
+      try {
+        await track.applyConstraints({
+          advanced: [{ torch: nextState } as MediaTrackConstraintSet],
+        });
+        torchOnRef.current = nextState;
+        setTorchOn(nextState);
+        setTorchAutoTriggered(nextState && isAuto);
+      } catch {
+        // Device does not support programmatic torch control
+      }
+    },
+    []
+  );
+
+  const handleManualToggleTorch = () => {
+    triggerHaptic(25);
+    manualTorchOverrideRef.current = true;
+    void applyTorchState(!torchOnRef.current, false);
+  };
+
   const processCandidateText = useCallback(
     (raw: string, fromPlateOcr = false) => {
       const trimmed = raw.trim();
       if (!trimmed) return;
 
-      // Guard: reject 2-wheelers & 3-wheelers immediately with explicit 4-wheeler-only prompt
+      // Guard: reject 2-wheelers & 3-wheelers immediately with 4-wheeler-only prompt
       if (isTwoOrThreeWheelerInput(trimmed)) {
         triggerHaptic([120, 80, 120]);
         setShowFourWheelerOnlyModal(true);
@@ -96,25 +177,31 @@ export function QrScannerModal({
         setStatusMessage(null);
         onVehicleMatched(found);
       } else if (fromPlateOcr) {
+        const authTag = morthAuth
+          ? `Session ${morthAuth.officerId} (${morthAuth.hasApiKey ? 'MoRTH Key Linked' : 'Demo Mode'})`
+          : 'No MoRTH API Key';
         setStatusMessage(
-          `Read plate "${trimmed}". Live MoRTH Vahan API requires govt 101/1033 agency key — select model or scan Rescue QR.`
+          `Read plate "${trimmed}" (${authTag}). Live Vahan RC lookup requires active govt endpoint & internet — select model or scan Rescue QR.`
         );
       } else {
         setStatusMessage(
-          `No offline 4-wheeler match for "${trimmed}". Live MoRTH Vahan lookup requires govt credentials — tap a demo plate or browse models.`
+          `No offline 4-wheeler match for "${trimmed}". Tap a demo plate, scan Rescue QR, or browse models.`
         );
       }
     },
-    [matchVehicle, vehicles, plateMap, onVehicleMatched]
+    [matchVehicle, vehicles, plateMap, onVehicleMatched, morthAuth]
   );
 
-  // Single smooth 640x480 @ 30fps rear camera stream for BOTH jsQR decoding & Plate OCR
+  // Single smooth 640x480 @ 30fps rear camera stream for jsQR, Auto-Flashlight, and Plate OCR
   useEffect(() => {
     if (!isOpen) return;
 
     let active = true;
     let stream: MediaStream | null = null;
     let scanTimer: number | null = null;
+    let dimFrameStreak = 0;
+
+    manualTorchOverrideRef.current = false;
 
     const startSmoothCamera = async () => {
       if (
@@ -145,6 +232,24 @@ export function QrScannerModal({
           return;
         }
 
+        const track = stream.getVideoTracks()[0] ?? null;
+        videoTrackRef.current = track;
+
+        // Check hardware torch capability + whether torch is already active
+        if (track && typeof track.getCapabilities === 'function') {
+          const caps = track.getCapabilities() as { torch?: boolean };
+          const settings =
+            typeof track.getSettings === 'function'
+              ? (track.getSettings() as { torch?: boolean })
+              : {};
+          const alreadyOn = Boolean(settings.torch);
+          torchOnRef.current = alreadyOn;
+          setTorchOn(alreadyOn);
+          setTorchSupported(Boolean(caps.torch));
+        } else {
+          setTorchSupported(false);
+        }
+
         const video = videoRef.current;
         if (video) {
           video.srcObject = stream;
@@ -162,8 +267,38 @@ export function QrScannerModal({
           const ctx = c.getContext('2d', { willReadFrequently: true });
           if (!ctx) return;
 
+          // 1. Auto-Flashlight dimness check (runs in BOTH QR and Plate mode; never re-triggers if already ON!)
+          if (
+            videoTrackRef.current &&
+            !torchOnRef.current &&
+            !manualTorchOverrideRef.current
+          ) {
+            const lw = 32;
+            const lh = 24;
+            c.width = lw;
+            c.height = lh;
+            ctx.drawImage(v, 0, 0, lw, lh);
+            const lumData = ctx.getImageData(0, 0, lw, lh).data;
+            let lumSum = 0;
+            for (let i = 0; i < lumData.length; i += 4) {
+              lumSum +=
+                0.299 * lumData[i] +
+                0.587 * lumData[i + 1] +
+                0.114 * lumData[i + 2];
+            }
+            const avgLuma = lumSum / (lw * lh);
+            if (avgLuma < 58) {
+              dimFrameStreak++;
+              if (dimFrameStreak >= 2) {
+                void applyTorchState(true, true);
+              }
+            } else {
+              dimFrameStreak = 0;
+            }
+          }
+
           if (scanMode === 'qr') {
-            // Fast, deterministic jsQR decoding on 320x240 frame (~4ms CPU, works 100% offline on all Android WebViews)
+            // 2. Deterministic offline jsQR decoding on 320x240 frame (~4ms CPU)
             const w = 320;
             const h = 240;
             c.width = w;
@@ -186,7 +321,7 @@ export function QrScannerModal({
               }
             }
           } else {
-            // Ultra-lightweight 48x24 Green EV plate detector in Plate Mode
+            // 3. Lightweight 48x24 Green EV plate detector in Plate Mode
             const w = 48;
             const h = 24;
             c.width = w;
@@ -228,15 +363,54 @@ export function QrScannerModal({
     return () => {
       active = false;
       if (scanTimer !== null) window.clearInterval(scanTimer);
+      if (videoTrackRef.current && torchOnRef.current) {
+        void videoTrackRef.current
+          .applyConstraints({
+            advanced: [{ torch: false } as MediaTrackConstraintSet],
+          })
+          .catch(() => {});
+      }
+      videoTrackRef.current = null;
+      torchOnRef.current = false;
       if (stream) stream.getTracks().forEach((tr) => tr.stop());
     };
-  }, [isOpen, scanMode, processCandidateText]);
+  }, [isOpen, scanMode, processCandidateText, applyTorchState]);
+
+  const handleSaveMorthAuth = (session: MorthAuthSession) => {
+    triggerHaptic(35);
+    setMorthAuth(session);
+    try {
+      window.localStorage.setItem(
+        MORTH_AUTH_STORAGE_KEY,
+        JSON.stringify(session)
+      );
+    } catch {
+      // Ignore storage write error
+    }
+    setShowAuthModal(false);
+  };
+
+  const handleClearMorthAuth = () => {
+    setMorthAuth(null);
+    try {
+      window.localStorage.removeItem(MORTH_AUTH_STORAGE_KEY);
+    } catch {
+      // Ignore storage error
+    }
+  };
 
   // Real on-demand camera OCR for Number Plate Mode (Tesseract.js loaded lazily)
   const handleCaptureAndReadPlate = async () => {
+    if (!morthAuth) {
+      setShowAuthModal(true);
+      return;
+    }
+
     const v = videoRef.current;
     if (!v || v.readyState < 2 || v.videoWidth === 0) {
-      setStatusMessage('Camera not ready yet — wait 1 second or enter plate manually.');
+      setStatusMessage(
+        'Camera not ready yet — wait 1 second or enter plate manually.'
+      );
       return;
     }
 
@@ -257,7 +431,7 @@ export function QrScannerModal({
       if (!ctx) throw new Error('Canvas unavailable');
       ctx.drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
 
-      // High-contrast grayscale preprocessing for crisp license plate characters
+      // High-contrast grayscale preprocessing for crisp Indian plate characters
       const img = ctx.getImageData(0, 0, sw, sh);
       const d = img.data;
       for (let i = 0; i < d.length; i += 4) {
@@ -278,7 +452,9 @@ export function QrScannerModal({
         .trim();
 
       const plateMatch = rawText.match(INDIAN_PLATE_REGEX);
-      const extracted = plateMatch ? plateMatch[0].replace(/\s+/g, '-') : rawText;
+      const extracted = plateMatch
+        ? plateMatch[0].replace(/\s+/g, '-')
+        : rawText;
 
       if (!extracted || extracted.length < 4) {
         setStatusMessage(
@@ -327,16 +503,41 @@ export function QrScannerModal({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(30);
-              setShowFourWheelerOnlyModal(true);
-            }}
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[10px] font-extrabold text-slate-600 active:bg-slate-200"
-          >
-            4W ONLY
-          </button>
+          <div className="flex items-center gap-1.5">
+            {torchSupported && (
+              <button
+                type="button"
+                onClick={handleManualToggleTorch}
+                aria-label="Toggle Flashlight"
+                className={`grid h-10 w-10 place-items-center rounded-xl border transition-colors ${
+                  torchOn
+                    ? 'border-[#F59E0B] bg-[#FEF3C7] text-[#B45309]'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-slate-600'
+                }`}
+              >
+                {torchOn ? (
+                  <Flashlight className="h-4 w-4" />
+                ) : (
+                  <FlashlightOff className="h-4 w-4" />
+                )}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(25);
+                setShowAuthModal(true);
+              }}
+              className={`flex h-10 items-center gap-1 rounded-xl border px-2.5 text-[10px] font-extrabold ${
+                morthAuth
+                  ? 'border-[#86EFAC] bg-[#DCFCE7] text-[#15803D]'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] text-slate-700'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{morthAuth ? 'MoRTH OK' : 'MoRTH AUTH'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Clean Minimal Segmented Mode Switch */}
@@ -345,7 +546,7 @@ export function QrScannerModal({
             <button
               type="button"
               onClick={() => {
-                setShowInternetNotice(false);
+                setShowAuthModal(false);
                 setGreenEvDetected(false);
                 setStatusMessage(null);
                 setScanMode('qr');
@@ -366,7 +567,9 @@ export function QrScannerModal({
                 setGreenEvDetected(false);
                 setStatusMessage(null);
                 setScanMode('plate');
-                setShowInternetNotice(true);
+                if (!morthAuth) {
+                  setShowAuthModal(true);
+                }
               }}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition-colors ${
                 scanMode === 'plate'
@@ -395,6 +598,26 @@ export function QrScannerModal({
               className="h-full w-full object-cover"
             />
             <canvas ref={canvasRef} className="hidden" />
+
+            {/* Auto-Flashlight Status Badge */}
+            {torchOn && (
+              <div className="absolute top-3 left-3 flex items-center gap-1 rounded-full bg-[#FEF3C7]/95 px-2.5 py-1 text-[10px] font-extrabold text-[#B45309] shadow-sm">
+                <Flashlight className="h-3 w-3" />
+                <span>{torchAutoTriggered ? 'AUTO FLASH ON (DIM)' : 'FLASH ON'}</span>
+              </div>
+            )}
+
+            {/* 4W-Only Info Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(25);
+                setShowFourWheelerOnlyModal(true);
+              }}
+              className="absolute top-3 right-3 rounded-full bg-[#0F172A]/75 px-2.5 py-1 text-[10px] font-extrabold text-white backdrop-blur-xs"
+            >
+              4W ONLY
+            </button>
 
             {/* Whisper-Thin Minimal Viewfinder Reticle */}
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
@@ -519,49 +742,147 @@ export function QrScannerModal({
         </div>
       </div>
 
-      {/* Minimal White Popup: Internet Required for Live Number Plate Lookup */}
-      {showInternetNotice && (
+      {/* MoRTH / Vahan Responder Authorization Modal (Firefighters / NHAI / 112) */}
+      {showAuthModal && (
         <div
-          role="alertdialog"
+          role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0F172A]/50 p-5 backdrop-blur-xs"
+          aria-label="MoRTH Vahan Responder Authorization"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0F172A]/55 p-4 backdrop-blur-xs"
         >
           <div className="w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-5 text-[#0F172A] shadow-xl">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
-                <Wifi className="h-5 w-5" />
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
+                <ShieldCheck className="h-5 w-5" />
               </span>
-              <h3 className="text-sm font-extrabold leading-tight">
-                {t.plateInternetTitle}
-              </h3>
+              <div>
+                <h3 className="text-sm font-extrabold leading-tight">
+                  MoRTH / Vahan Responder Login
+                </h3>
+                <p className="text-[11px] font-semibold text-slate-500">
+                  Requires internet + agency authorization
+                </p>
+              </div>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed font-semibold text-slate-600">
-              {t.plateInternetBody}
-            </p>
+            {morthAuth ? (
+              <div className="mt-3 rounded-xl border border-[#86EFAC] bg-[#DCFCE7]/50 p-3 text-xs">
+                <div className="flex items-center gap-1.5 font-extrabold text-[#15803D]">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>AUTHORIZED RESPONDER ACTIVE</span>
+                </div>
+                <div className="mt-1 font-bold text-[#0F172A]">
+                  {AGENCY_LABELS[morthAuth.agency]} • ID: {morthAuth.officerId}
+                </div>
+                <div className="mt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(false)}
+                    className="h-10 flex-1 rounded-lg bg-[#0F172A] text-xs font-extrabold text-white"
+                  >
+                    CONTINUE
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClearMorthAuth}
+                    className="h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-xs font-extrabold text-[#DC2626]"
+                  >
+                    LOGOUT
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const id = authOfficerId.trim() || 'FIRE-101-UNIT';
+                  handleSaveMorthAuth({
+                    agency: authAgency,
+                    officerId: id.toUpperCase(),
+                    hasApiKey: authApiKey.trim().length > 0,
+                  });
+                }}
+                className="mt-3 flex flex-col gap-2.5"
+              >
+                <p className="text-[11px] leading-relaxed font-semibold text-slate-600">
+                  {t.plateInternetBody}
+                </p>
 
-            <div className="mt-4 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(25);
-                  setShowInternetNotice(false);
-                }}
-                className="h-12 w-full rounded-xl bg-[#0F172A] text-xs font-extrabold text-white active:bg-slate-800"
-              >
-                {t.plateInternetContinue}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowInternetNotice(false);
-                  setScanMode('qr');
-                }}
-                className="h-11 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-xs font-extrabold text-slate-700 active:bg-slate-200"
-              >
-                {t.plateInternetUseQr}
-              </button>
-            </div>
+                <div>
+                  <label className="text-[10px] font-extrabold text-slate-500 uppercase">
+                    Rescue Agency
+                  </label>
+                  <select
+                    value={authAgency}
+                    onChange={(e) => setAuthAgency(e.target.value as AgencyCode)}
+                    className="mt-1 h-11 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-bold text-[#0F172A] outline-none"
+                  >
+                    <option value="101_FIRE">101 State Fire &amp; Rescue</option>
+                    <option value="1033_NHAI">1033 NHAI Highway Patrol</option>
+                    <option value="112_SDRF">112 ERSS / SDRF</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-extrabold text-slate-500 uppercase">
+                    Officer Badge / Station ID
+                  </label>
+                  <input
+                    type="text"
+                    value={authOfficerId}
+                    onChange={(e) => setAuthOfficerId(e.target.value)}
+                    placeholder="e.g. TN-101-CHN-04"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs font-bold text-[#0F172A] uppercase outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-extrabold text-slate-500 uppercase">
+                    MoRTH / API Setu Key (Optional for Demo)
+                  </label>
+                  <input
+                    type="password"
+                    value={authApiKey}
+                    onChange={(e) => setAuthApiKey(e.target.value)}
+                    placeholder="Agency Vahan API Token"
+                    className="mt-1 h-11 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 font-mono text-xs font-bold text-[#0F172A] outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="mt-1 h-12 w-full rounded-xl bg-[#0F172A] text-xs font-extrabold text-white active:bg-slate-800"
+                >
+                  AUTHORIZE &amp; CONTINUE PLATE SCAN
+                </button>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSaveMorthAuth({
+                        agency: '101_FIRE',
+                        officerId: 'DEMO-101-OFFICER',
+                        hasApiKey: false,
+                      })
+                    }
+                    className="h-10 rounded-xl border border-[#86EFAC] bg-[#DCFCE7] text-[11px] font-extrabold text-[#15803D]"
+                  >
+                    1-TAP DEMO LOGIN
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAuthModal(false);
+                      setScanMode('qr');
+                    }}
+                    className="h-10 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-extrabold text-slate-700"
+                  >
+                    {t.plateInternetUseQr}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
@@ -571,7 +892,7 @@ export function QrScannerModal({
         <div
           role="alertdialog"
           aria-modal="true"
-          className="fixed inset-0 z-[65] flex items-center justify-center bg-[#0F172A]/50 p-5 backdrop-blur-xs"
+          className="fixed inset-0 z-[65] flex items-center justify-center bg-[#0F172A]/55 p-5 backdrop-blur-xs"
         >
           <div className="w-full max-w-sm rounded-2xl border-2 border-[#DC2626] bg-white p-5 text-[#0F172A] shadow-xl">
             <div className="flex items-center gap-2.5 text-[#DC2626]">
