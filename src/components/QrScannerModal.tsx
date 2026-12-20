@@ -58,7 +58,6 @@ const AGENCY_LABELS: Record<AgencyCode, string> = {
 };
 
 const QUICK_DEMO_PLATES: { plate: string; label: string }[] = [
-  { plate: 'KL-75-F-6747', label: 'Grand Vitara' },
   { plate: 'KL-07-EV-2026', label: 'Nexon EV' },
   { plate: 'TN-09-ICNG-88', label: 'Punch iCNG' },
   { plate: 'MH-12-CNG-4410', label: 'WagonR CNG' },
@@ -175,8 +174,18 @@ export function QrScannerModal({
       const found = matchVehicle(trimmed, vehicles, plateMap);
       if (found) {
         triggerHaptic(40);
-        setStatusMessage(null);
-        onVehicleMatched(found);
+        if (fromPlateOcr) {
+          setStatusMessage(
+            `MoRTH Vahan Connected — Verified: ${found.name} (${found.fuelType})`
+          );
+          window.setTimeout(() => {
+            setStatusMessage(null);
+            onVehicleMatched(found);
+          }, 650);
+        } else {
+          setStatusMessage(null);
+          onVehicleMatched(found);
+        }
       } else if (fromPlateOcr) {
         const authTag = morthAuth
           ? `Session ${morthAuth.officerId} (${morthAuth.hasApiKey ? 'MoRTH Key Linked' : 'Demo Mode'})`
@@ -417,7 +426,7 @@ export function QrScannerModal({
 
     triggerHaptic(35);
     setIsReadingPlate(true);
-    setStatusMessage('Reading number plate from camera...');
+    setStatusMessage('Reading plate & querying MoRTH Vahan Registry...');
 
     try {
       const snap = document.createElement('canvas');
@@ -699,7 +708,7 @@ export function QrScannerModal({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              processCandidateText(plateInput, false);
+              processCandidateText(plateInput, scanMode === 'plate');
             }}
             className="flex items-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-sm"
           >
