@@ -1,26 +1,62 @@
-# Smart X-Ray — Offline-First Crash-Aware Extrication & Post-Crash Hazard Cockpit
+<div align="center">
 
-**IIT Madras CoERS Road Safety Innovation Challenge 2027**  
-**Theme 3:** Emergency Care that Saves Crash Victims *(First-Responder Tools + Vehicle Crashworthiness)*  
-**Platforms:** Offline-First PWA (Web) + Signed Native Android APK (`4.64 MB`, Android 8.0+ / API 26+)
+# SMART X-RAY
+### Offline-First, Crash-Aware Vehicle Extrication & Post-Crash Hazard Cockpit for India
+
+**IIT Madras CoERS Road Safety Innovation Challenge 2027 — Theme 3: Emergency Care that Saves Crash Victims**
+
+![Offline First](https://img.shields.io/badge/Mode-100%25%20Offline%20(Airplane%20Mode)-16A34A?style=for-the-badge)
+![Android APK](https://img.shields.io/badge/Android%20APK-4.64%20MB%20(Recommended)-0F172A?style=for-the-badge)
+![Indian Fleet](https://img.shields.io/badge/Indian%20Fleet-263%20Models%20in%2071%20KB-EA580C?style=for-the-badge)
+![Safety Proof](https://img.shields.io/badge/Hazard%20Cuts-0%2F492%20(0.00%25)-0284C7?style=for-the-badge)
+![Languages](https://img.shields.io/badge/Voice%20%26%20UI-EN%20%7C%20HI%20%7C%20ML%20%7C%20TA-7C3AED?style=for-the-badge)
+
+</div>
 
 ---
 
-## 1. The Problem — Why Indian Highway Extrications Lose Golden-Hour Minutes
+> **Executive Summary:** **Smart X-Ray** is a zero-backend, glove-friendly extrication cockpit built for **Indian Fire & Rescue Tenders (101)**, **NHAI Highway Patrols (1033)**, **SDRF**, and **108 Extrication Crews**. When a victim is pinned inside a crushed vehicle on a rural highway at 2 AM with zero cellular signal, Smart X-Ray delivers a **vehicle-specific, crash-adapted shutoff, safe-cut, and fire-suppression plan in under 5 seconds**.
 
-When a crash victim is pinned inside a mangled vehicle on an Indian highway at 2 AM with zero mobile network, **State Fire & Rescue (101)** and **NHAI Highway Patrol (1033)** crews face a deadly information vacuum:
+---
 
-- **India's "Opposite-Water Rule" Trap:** The exact same Indian car body (*Tata Punch, Maruti Grand Vitara, Tata Tiago, MG ZS*) is sold in Petrol, Factory/Twin-Cylinder CNG, Hybrid, and EV variants—yet their firefighting doctrines are **exact opposites**:
-  - **Burning EV / Hybrid Battery:** ISO 17840 mandates **continuous large volumes of water** to cool thermal runaway and prevent delayed re-ignition (`30 m` upwind HF smoke zone; never breach the HV pack).
-  - **Burning CNG Cylinder:** NFPA & CNG first-responder doctrine explicitly warns **DO NOT SPRAY WATER ON THE CYLINDER**. Water cools the thermally activated Pressure Relief Device (PRD, ~104°C), preventing safe venting and trapping 200-bar pressure until the cylinder ruptures violently (shrapnel up to 200 m). Crews must evacuate to **100 meters** and approach only at a **45° upwind angle**.
-- **India-Specific Structural Hazards Missing in Foreign Tools:**
+## 1. Judge's 60-Second Quick-Start Guide
+
+### Recommended: Install the Native Android APK (Best Experience)
+We strongly recommend testing on an Android phone (Android 8.0+ / API 26+) using our signed APK so you can experience **native offline 4-language voice (`AndroidTTS`), hardware auto-flashlight in dim light, haptic danger pulses, and true Airplane Mode**:
+
+1. **Download APK directly from this repo:** [**Download SmartXRay-v1.0.apk (4.64 MB)**](https://github.com/NIVEDITA-07/smart_xray/raw/main/releases/SmartXRay-v1.0.apk)
+2. Tap the downloaded APK on your Android phone → allow *"Install from unknown sources"* if prompted → **Install**.
+3. Turn ON **Airplane Mode** (zero Wi-Fi, zero mobile data) and open **Smart X-Ray**.
+
+### Alternative: Instant Web PWA Preview (Laptop / Mobile Browser)
+- Run locally via `npm install && npm run dev` (or open the deployed PWA URL on Chrome/Edge).
+- For best mobile preview on desktop, press `F12` → toggle **Device Toolbar (Mobile View)**.
+- Printable offline Rescue QR test cards are included at `public/qr-test/rescue-qr-sheet.html`.
+
+### 5-Step Judge Evaluation Walkthrough (~60 Seconds)
+1. **Launch & Language Switch (10s):** Watch the animated X-Ray boot splash → note the live **`263 INDIAN MODELS • 71 KB CATALOG • 0 KB NET`** telemetry bar → tap **`EN | हिन्दी | മലയാളം | தமிழ்`** to see the entire UI translate live.
+2. **Instant Vehicle Lookup (10s):** Pick **`Tata Punch iCNG`** (2 taps) *or* open **Scan QR / Number Plate** (scan any card from `public/qr-test/rescue-qr-sheet.html`, or switch to **Number Plate** → tap `1-TAP DEMO LOGIN` → enter/scan `KL-75-F-6747` for *Maruti Grand Vitara Hybrid*). Note the green **`READY IN X.Xs`** HUD timer.
+3. **Tap-the-Damage Recalculation (15s):** Tap **`FRONT`** on the car outline to mark it crushed → watch the solver automatically promote the reachable backup shutoff, recalculate **0%-hazard green cut lines (`1 → 2 → 3`)**, and speak hands-free instructions aloud. Toggle **`LOCAL CNG`** to see Tier 3 conservative no-cut envelopes lock boot, underbody, and firewall.
+4. **India's "Opposite-Water Rule" Fire Override (15s):** Tap the giant red **`FIRE / HISS / SMOKE`** button on *Punch iCNG* → triggers **`DO NOT SPRAY WATER — EVACUATE 100M`** + 100 m blast ring + triple haptic pulse. Now switch to **`Tata Nexon EV`** and tap **`FIRE / HISS / SMOKE`** → flips to **`USE CONTINUOUS LARGE-VOLUME WATER — 30M SMOKE ZONE`**.
+5. **108 Trauma Handoff & Print Backup (10s):** Tap **`HANDOFF TO 108`** to view the interactive Golden-Hour Checklist and copyable paramedic summary card, or tap **`PRINT SHEET`** for a 1-page A4 field backup.
+
+---
+
+## 2. The Problem — Why Indian Highway Rescues Lose Golden-Hour Minutes
+
+Over **50% of Indian road crash fatalities occur during the Golden Hour** before hospital arrival. Modern multi-fuel vehicles turn routine hydraulic extrication into a high-risk guessing game:
+
+- **India's "Opposite-Water Rule" Trap:** Identical Indian car bodies (*Tata Punch, Maruti Grand Vitara, Tata Tiago, MG ZS*) are sold in Petrol, Factory/Twin CNG, Hybrid, and EV variants—yet their firefighting protocols are **exact opposites**:
+  - **Burning EV / Hybrid Battery:** ISO 17840 mandates **continuous large volumes of water** to cool thermal runaway (`30 m` upwind HF smoke zone; never breach the HV pack).
+  - **Burning CNG Cylinder:** NFPA & first-responder doctrine explicitly warns **DO NOT SPRAY WATER ON THE CYLINDER**. Water cools the thermally activated Pressure Relief Device (PRD, ~104°C), trapping 200-bar gas pressure until the tank ruptures violently (shrapnel up to 200 m). Crews must evacuate to **100 m** and approach only at **45° upwind**.
+- **India-Specific Structural Traps Missing in Foreign Tools:**
   - **75 lakh+ CNG vehicles** on Indian roads (including hidden under-floor twin-cylinder iCNG packs and unverified local workshop aftermarket CNG kits).
-  - **Rapid EV & Boron-Steel Growth:** 3.23 lakh electric cars registered Jan–Nov 2026 (+86.6% YoY) alongside 6-airbag ultra-high-strength boron-steel SUVs that stall or shatter basic hydraulic cutters.
-- **Static PDFs Fail on Crushed Cars:** Existing foreign apps assume an undamaged car—if the front bonnet is crushed or the car is inverted, the primary 12V/HV shutoff is unreachable and standard cut paths are blocked.
+  - **Rapid EV & Boron-Steel Growth:** 3.23 lakh electric cars registered Jan–Nov 2026 (+86.6% YoY) plus 6-airbag boron-steel SUVs that stall or shatter basic cutters.
+- **Static PDFs Break on Real Wrecks:** Foreign rescue apps only show undamaged cars—when a front bonnet is crushed or a vehicle is inverted, primary shutoffs are blocked and standard cut paths become lethal.
 
 ---
 
-## 2. Prior-Art Comparison — Our Moat & Competitive Advantage
+## 3. Prior-Art Comparison — Our Moat & Advantages
 
 | Capability | Euro Rescue (Euro NCAP) | Bliksund CRS | 108 / 112 Dispatch Apps | **Smart X-Ray (Ours)** |
 | :--- | :---: | :---: | :---: | :---: |
@@ -28,17 +64,17 @@ When a crash victim is pinned inside a mangled vehicle on an Indian highway at 2
 | **Tap-the-Damage Dynamic Recalculation** | Static undamaged PDF | Static diagrams | None | **Yes (2D Geometry + 8 px Buffer)** |
 | **Opposite-Water Fire Override (CNG vs EV)** | Static text sheet | Manual lookup | None | **1-Tap Command + Haptics + Diagram** |
 | **Aftermarket Local CNG Kit Guardrail** | None | None | None | **1-Tap Tier 3 Conservative Lock** |
-| **100% Offline in Airplane Mode** | Partial PDF cache | Paid license | Requires cellular | **Yes (0 KB Net PWA + 4.6 MB APK)** |
+| **100% Offline in Airplane Mode** | Partial PDF cache | Paid license | Requires cellular | **Yes (0 KB Net PWA + 4.64 MB APK)** |
 | **Hands-Free Indian Languages (EN/HI/ML/TA)** | European languages | European languages | Dispatch only | **Full 4-Language UI + Native TTS** |
-| **Hardware Cost** | Free (wrong fleet) | Paid enterprise | N/A | **₹0 (Runs on existing 101/1033 phones)** |
+| **Hardware Cost** | Free (wrong fleet) | Paid enterprise | N/A | **₹0 (Existing 101/1033 phones)** |
 
 ---
 
-## 3. System Architecture (3-Layer Offline Engine + Crash-Aware Solver)
+## 4. System Architecture (3-Layer Offline Engine + Crash-Aware Solver)
 
 ```mermaid
 flowchart TD
-    A["Responder Input (Under 5 Seconds)"] --> B1["Offline Rescue QR (jsQR + Auto-Flashlight)"]
+    A["Responder Input (< 5 Seconds)"] --> B1["Offline Rescue QR (jsQR + Auto-Flashlight)"]
     A --> B2["2-Tap All-India Picker (263 Models)"]
     A --> B3["MoRTH Auth Plate Scan (OCR + Green EV Detector)"]
 
@@ -71,35 +107,19 @@ flowchart TD
 
 ---
 
-## 4. What Smart X-Ray Ships Today (100% Working & Verified)
+## 5. Key Engineering Highlights
 
-1. **Under-5-Second Offline Lookup + Live Telemetry HUD:**
-   - Automatic **`READY IN X.Xs`** timer freezes the moment a cut plan loads, paired with live **`0 KB NET • 263 MODELS (71 KB)`** offline telemetry.
-2. **3-Layer All-India Offline Catalog (263 Vehicles in 71 KB):**
-   - **9 Verified Hero Blueprints (`Tier 1` Green):** *Tata Nexon EV, Maruti WagonR S-CNG, Tata Punch iCNG (Twin-Cylinder), MG ZS EV (ISO 17840 Ref), Mahindra XUV700 (6-Airbag Boron), Maruti Ertiga S-CNG, Tata Ace CNG, Highway CNG Bus,* and *Local CNG Retrofit Fallback*.
-   - **254 Indian Catalog Models (`Tier 2` Amber):** Mapped across **8 verified platform archetypes** with explicit *Peel & Peek* guardrails.
-   - **Conservative Fallback (`Tier 3` Red):** Triggered automatically for unlisted wrecks or whenever the 1-tap **`LOCAL CNG KIT`** toggle is active.
-3. **Tap-the-Damage Constraint Solver (`src/engine/solver.ts` + `src/engine/geometry.ts`):**
-   - Tapping crushed zones (`front`, `rear`, `left`, `right`, `roof`), cycling rollover orientation (`upright`, `side_left`, `side_right`, `inverted`), or selecting trapped seat recalculates:
-     - **Backup Shutoff Promotion** when Priority 1 is crushed or ground-pinned.
-     - **0% Hazard-Intersection Safe Cut Order (`1 → 2 → 3`)** verified with an **8 px hydraulic shear safety buffer** against all lethal polygons (`hv_battery`, `hv_cable`, `cng_tank`, `cng_line`, `petrol_tank`, `airbag_inflator`, `pretensioner`).
-     - **Boron-Steel Tool Warning** when `Basic Cutter` is selected on boron pillars.
-4. **Opposite-Water Fire / Leak Override + Haptics (`src/engine/fireProtocol.ts` + `FireBlastOverlay.tsx`):**
-   - Giant red **`FIRE / HISS / SMOKE`** button switches immediately into full-screen hazard command:
-     - **CNG / Retrofit:** `DO NOT SPRAY WATER ON CYLINDER` + `100 m` blast ring + PRD 104°C jet-flame cone + `45°` upwind approach + triple haptic danger pulse (`[300, 100, 300, 100, 500]`).
-     - **EV / Hybrid:** `USE CONTINUOUS LARGE-VOLUME WATER` + `30 m` upwind HF smoke zone + `DO NOT BREACH PACK` + double haptic pulse.
-5. **Smart Scanner with Auto-Flashlight, MoRTH Auth & 4W-Only Guard (`QrScannerModal.tsx`):**
-   - Smooth `640×480 @ 30fps` camera with offline **`jsQR`** decoding, **automatic flashlight in dim light** (never re-triggers if already on), **MoRTH/Vahan Responder Login** (`101 Fire / 1033 NHAI / 112 SDRF`) for online plate OCR + offline **Green EV Plate detection**, and an automatic **4-Wheeler Vehicles Only** prompt if a 2W/3W is scanned.
-6. **Full 4-Language UI + Native Offline Android Voice (`EN / हिन्दी / മലയാളം / தமிழ்`):**
-   - Entire UI translated via `src/audio/i18n.ts`; native Android `TextToSpeech` bridge (`window.AndroidTTS`) delivers crisp offline voice commands in the APK (with Web Speech API fallback on browsers).
-7. **Golden-Hour `HANDOFF TO 108` + 1-Tap `PRINT SHEET`:**
-   - 4-step interactive extrication checklist + copyable **108 Ambulance Trauma Summary Card** and `@media print` 1-page A4 field rescue sheet.
+- **3-Layer All-India Offline Engine (263 Models in 71 KB):**
+  - **Tier 1 (`T1 VERIFIED` — Green):** 9 deep-dived hero blueprints (*Tata Nexon EV, Maruti WagonR S-CNG, Tata Punch iCNG, MG ZS EV, Mahindra XUV700, Maruti Ertiga S-CNG, Tata Ace CNG, Highway CNG Bus, Retrofit Fallback*).
+  - **Tier 2 (`T2 PLATFORM` — Amber):** 254 Indian vehicle variants mapped cleanly to 8 shared platform archetypes with mandatory *Peel & Peek*.
+  - **Tier 3 (`T3 CONSERVATIVE` — Red):** Unlisted wrecks or 1-tap `LOCAL CNG KIT` wide no-cut safety lock.
+- **Deterministic 2D Geometry Solver (`src/engine/geometry.ts` + `solver.ts`):** Exact segment-vs-polygon intersection with an **8 px hydraulic shear safety buffer** against `hv_battery`, `hv_cable`, `cng_tank`, `cng_line`, `petrol_tank`, `airbag_inflator`, and `pretensioner`.
+- **Smart Night-Ready Scanner (`QrScannerModal.tsx`):** Smooth `640×480 @ 30fps` camera with offline `jsQR`, **auto-flashlight in dim light** (never re-triggers if already on), **MoRTH/Vahan Responder Login** (`101 Fire / 1033 NHAI / 112 SDRF`) for online plate OCR + offline Green EV plate detection, and a **4-Wheeler Vehicles Only** guard blocking 2W/3W scans.
+- **Native Android Offline Voice + Haptics:** `MainActivity.java` bridges `window.AndroidTTS` directly to Android's native `TextToSpeech` engine (upgraded high-quality English command voice + Hindi, Malayalam, Tamil) paired with distinct CNG/EV haptic vibration alerts.
 
 ---
 
-## 5. Automated Safety Benchmark (`npm test` — `benchmarks/verify_matrix.test.ts`)
-
-Every commit is verified against **17 automated Vitest suites** covering **384 crash scenarios** (`6 core archetypes × 4 orientations × 8 damage profiles × 2 retrofit modes`) plus **all 263 catalog vehicles**:
+## 6. Automated Safety Benchmark (`npm test` — `benchmarks/verify_matrix.test.ts`)
 
 | Verification Metric | Verified Result | Target | Status |
 | :--- | :--- | :--- | :---: |
@@ -114,49 +134,33 @@ Every commit is verified against **17 automated Vitest suites** covering **384 c
 
 ---
 
-## 6. Rule 02 — Honest Failure Modes & Built-In Safety Guardrails
+## 7. Rule 02 — Honest Failure Modes & Safety Guardrails
 
 | Real-World Failure Mode | How Smart X-Ray Handles It Honestly |
 | :--- | :--- |
-| **Severe crash crush displaces internal cables/inflators** | Non-bypassable **`PEEL & PEEK BEFORE EVERY CUT`** banner + **5-10-20 airbag standoff** + capacitor wait timer; *"Officer-in-Charge Makes Final Call."* |
+| **Severe crush displaces internal cables/inflators** | Non-bypassable **`PEEL & PEEK BEFORE EVERY CUT`** banner + **5-10-20 airbag standoff** + capacitor wait timer; *"Officer-in-Charge Makes Final Call."* |
 | **Unverified local workshop CNG retrofits** | 1-tap **`LOCAL CNG KIT`** injects wide red Tier 3 no-cut envelopes across boot, underbody tunnel, and firewall—never guesses pipe routing. |
-| **Mangled / unrecognized vehicle** | Intentionally **avoids AI photo-guessing** (a single CNG-vs-EV misclassification is fatal); provides **`UNLISTED WRECK`** Tier 3 Conservative Lock. |
-| **Live random number-plate lookup in rural dead zones** | Live plate-to-model lookup requires government **MoRTH Vahan API** + internet (gated behind Responder Login); falls back seamlessly to **offline Rescue QR + 2-tap lookup** in Airplane Mode. |
-| **2-wheelers & 3-wheelers** | Scanner detects 2W/3W inputs and prompts responders that Smart X-Ray is strictly for **4-wheeler+ enclosed cabins**. |
+| **Mangled / unrecognized vehicle** | Intentionally **rejects AI car-photo guessing** (a single CNG-vs-EV misclassification is fatal); enforces deterministic **`UNLISTED WRECK`** Tier 3 Conservative Lock. |
+| **Live random plate lookup in rural dead zones** | Requires government **MoRTH Vahan API** + internet (gated behind Responder Login); seamlessly falls back to **offline Rescue QR + 2-tap lookup** in Airplane Mode. |
+| **2-wheelers & 3-wheelers** | Automatically detects 2W/3W scans and prompts responders that Smart X-Ray is strictly for **4-wheeler+ enclosed cabins**. |
 
 ---
 
-## 7. Rule 04 — Deployment Ownership & Bharat NCAP 2.0 Scalability
+## 8. Rule 04 — Deployment Ownership & Bharat NCAP 2.0 Alignment
 
-- **Primary Operational Owners:** State Fire & Rescue Services (**101**) and NHAI Highway Incident Management Patrols (**1033**).
-- **Hardware Cost:** **₹0** — installs as a **4.64 MB offline Android APK** or PWA on existing responder smartphones and patrol tablets.
-- **Bharat NCAP 2.0 (AIS-197 Rev 1, Oct 2027) Alignment:** Directly aligns with India's upcoming **5% Post-Crash Safety pillar** rewarding OEM ISO 17840 rescue sheets and mandatory curtain airbags—allowing automakers to publish standardized JSON packets that automatically upgrade models from **Tier 2 → Tier 1**.
+- **Operational Owners:** State Fire & Rescue Services (**101**) and NHAI Highway Incident Management Patrols (**1033**).
+- **Hardware Cost:** **₹0** — deploys on existing responder Android smartphones and patrol tablets.
+- **Bharat NCAP 2.0 (AIS-197 Rev 1, Oct 2027):** Aligns directly with India's upcoming **5% Post-Crash Safety pillar** rewarding OEM ISO 17840 rescue sheets and mandatory curtain airbags—enabling OEMs to publish JSON rescue packets that automatically upgrade models from **Tier 2 → Tier 1**.
 
 ---
 
-## 8. Exact Reproduction & Verification Commands
+## 9. Developer Reproduction Commands
 
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Typecheck (strict TypeScript)
-npx tsc --noEmit
-
-# 3. Lint (Oxlint — 0 warnings, 0 errors)
-npm run lint
-
-# 4. Run 384-scenario + 263-vehicle automated safety benchmark
-npm test
-
-# 5. Build production offline PWA (generates Workbox service worker)
-npm run build
-
-# 6. Run locally
-npm run dev
+npm install          # Install dependencies
+npx tsc --noEmit     # Strict TypeScript check (0 errors)
+npm run lint         # Oxlint check (0 warnings, 0 errors)
+npm test             # Run 17 Vitest safety suites (384 scenarios + 263 vehicles)
+npm run build        # Production offline PWA build (Workbox precache)
+npm run dev          # Local development server
 ```
-
-### Offline Airplane-Mode Verification
-1. Open the built PWA (or install `SmartXRay-v1.0.apk` on Android 8.0+).
-2. Turn ON **Airplane Mode** (zero Wi-Fi, zero cellular).
-3. Open **Smart X-Ray** → pick any of the **263 Indian models** or scan a QR card from `public/qr-test/rescue-qr-sheet.html` → tap crushed zones → toggle **FIRE / HISS / SMOKE** → test 4-language voice & **HANDOFF TO 108**.
