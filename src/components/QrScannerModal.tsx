@@ -96,8 +96,10 @@ export function QrScannerModal({
   onGreenEvPlateDetected,
   matchVehicle,
 }: QrScannerModalProps) {
-  const [scanMode, setScanMode] = useState<ScanMode>('qr');
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [scanMode, setScanMode] = useState<ScanMode>('plate');
+  const [showAuthModal, setShowAuthModal] = useState(
+    () => loadSavedMorthAuth() === null
+  );
   const [showFourWheelerOnlyModal, setShowFourWheelerOnlyModal] =
     useState(false);
   const [plateInput, setPlateInput] = useState('');
@@ -550,26 +552,9 @@ export function QrScannerModal({
           </div>
         </div>
 
-        {/* Clean Minimal Segmented Mode Switch */}
+        {/* Clean Minimal Segmented Mode Switch (Number Plate first, QR second) */}
         <div className="mx-auto w-full max-w-xl px-4 pb-3">
           <div className="flex h-12 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setShowAuthModal(false);
-                setGreenEvDetected(false);
-                setStatusMessage(null);
-                setScanMode('qr');
-              }}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition-colors ${
-                scanMode === 'qr'
-                  ? 'bg-[#0F172A] text-white shadow-sm'
-                  : 'text-slate-600'
-              }`}
-            >
-              <QrCode className="h-4 w-4" />
-              <span>{t.scanQrTab}</span>
-            </button>
             <button
               type="button"
               onClick={() => {
@@ -589,6 +574,23 @@ export function QrScannerModal({
             >
               <Camera className="h-4 w-4" />
               <span>{t.scanPlateTab}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowAuthModal(false);
+                setGreenEvDetected(false);
+                setStatusMessage(null);
+                setScanMode('qr');
+              }}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-extrabold transition-colors ${
+                scanMode === 'qr'
+                  ? 'bg-[#0F172A] text-white shadow-sm'
+                  : 'text-slate-600'
+              }`}
+            >
+              <QrCode className="h-4 w-4" />
+              <span>{t.scanQrTab}</span>
             </button>
           </div>
         </div>
