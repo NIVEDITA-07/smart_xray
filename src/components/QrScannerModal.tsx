@@ -44,12 +44,12 @@ export function QrScannerModal({
 
     let active = true;
     let stopFn: (() => Promise<void>) | null = null;
-    setStatusMessage(null);
 
     const handleDecoded = (decodedText: string) => {
       if (!active) return;
       const found = matchVehicle(decodedText, vehicles, plateMap);
       if (found) {
+        setStatusMessage(null);
         onVehicleMatched(found);
       } else {
         setStatusMessage(`Scanned "${decodedText}" — no matching vehicle found.`);
@@ -66,6 +66,7 @@ export function QrScannerModal({
       .then((fn) => {
         if (active) {
           stopFn = fn;
+          setStatusMessage(null);
         } else {
           void fn();
         }

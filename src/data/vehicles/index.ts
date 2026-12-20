@@ -47,6 +47,13 @@ const CATALOG_VEHICLES: VehicleProfile[] = INDIA_CATALOG
     };
   });
 
+export {
+  getVehicleConfidence,
+  OFFLINE_CATALOG_KB,
+  type ConfidenceTier,
+  type VehicleConfidenceInfo,
+} from './confidenceTier';
+
 export const VEHICLES: VehicleProfile[] = [
   ...HERO_BLUEPRINTS,
   ...CATALOG_VEHICLES,

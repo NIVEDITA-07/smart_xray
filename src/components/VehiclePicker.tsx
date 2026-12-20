@@ -11,6 +11,10 @@ import {
 import type { FuelType, VehicleProfile } from '../types/schema';
 import type { SupportedLang } from '../audio/voiceCommander';
 import { UI_LABELS } from '../audio/tamilScripts';
+import {
+  getVehicleConfidence,
+  OFFLINE_CATALOG_KB,
+} from '../data/vehicles/confidenceTier';
 
 type PickerMode = 'home' | 'models';
 
@@ -101,6 +105,7 @@ export function VehiclePicker({
   const [listQuery, setListQuery] = useState('');
   const [selectedBrand, setSelectedBrand] = useState('All Brands');
   const [listFuel, setListFuel] = useState('ALL');
+  const [listTier, setListTier] = useState<'ALL' | 1 | 2>('ALL');
 
   const fallbackVehicle = useMemo(
     () =>
@@ -133,13 +138,16 @@ export function VehiclePicker({
       const brandOk =
         selectedBrand === 'All Brands' ||
         v.brand.toLowerCase().includes(selectedBrand.toLowerCase());
+      const tier = getVehicleConfidence(v, false).tier;
+      const tierOk = listTier === 'ALL' || tier === listTier;
       return (
         brandOk &&
+        tierOk &&
         matchesFuelFilter(v, listFuel) &&
         matchesSearchQuery(v, listQuery)
       );
     });
-  }, [vehicles, selectedBrand, listFuel, listQuery]);
+  }, [vehicles, selectedBrand, listTier, listFuel, listQuery]);
 
   const cycleLang = () => {
     const idx = LANG_ITEMS.findIndex((l) => l.id === lang);
@@ -216,7 +224,7 @@ export function VehiclePicker({
               ))}
             </div>
 
-            {/* Fuel Pills */}
+            {/* Fuel & Tier Filter Pills */}
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4">
               {['ALL', 'EV', 'CNG', 'HYBRID', 'SUV'].map((f) => (
                 <button
@@ -232,43 +240,82 @@ export function VehiclePicker({
                   {f}
                 </button>
               ))}
+              {(
+                [
+                  ['ALL', 'ALL TIERS'],
+                  [1, 'T1 VERIFIED'],
+                  [2, 'T2 PLATFORM'],
+                ] as const
+              ).map(([tierVal, label]) => (
+                <button
+                  key={String(tierVal)}
+                  type="button"
+                  onClick={() => setListTier(tierVal)}
+                  className={`h-14 shrink-0 rounded-full border px-4 text-xs font-extrabold tracking-wider transition-colors ${
+                    listTier === tierVal
+                      ? 'border-[#16A34A] bg-[#16A34A] text-white'
+                      : 'border-[#E2E8F0] bg-white text-slate-700'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
+              <span>
+                Showing {modelListVehicles.length} of {vehicles.length - 1} Indian models
+              </span>
+              <span>OFFLINE • {OFFLINE_CATALOG_KB} KB INDEX</span>
             </div>
           </div>
         </header>
 
         {/* Scrollable Model Cards */}
         <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-3 p-4">
-          {modelListVehicles.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => onSelectVehicle(v)}
-              className="flex min-h-[88px] w-full items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition-colors active:bg-slate-50"
-            >
-              <div className="min-w-0 flex-1">
-                <div className="mb-1.5 flex items-center gap-2">
-                  <span
-                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white"
-                    style={{ backgroundColor: FUEL_COLOR[v.fuelType] }}
-                  >
-                    {v.fuelType === 'EV' && <Zap className="h-3 w-3" />}
-                    {FUEL_SHORT_LABEL[v.fuelType]}
-                  </span>
-                  <span className="text-xs font-bold text-slate-400">
-                    {v.yearRange}
-                  </span>
+          {modelListVehicles.map((v) => {
+            const conf = getVehicleConfidence(v, localCngRetrofitToggle);
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => onSelectVehicle(v)}
+                className="flex min-h-[88px] w-full items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition-colors active:bg-slate-50"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white"
+                      style={{ backgroundColor: FUEL_COLOR[v.fuelType] }}
+                    >
+                      {v.fuelType === 'EV' && <Zap className="h-3 w-3" />}
+                      {FUEL_SHORT_LABEL[v.fuelType]}
+                    </span>
+                    <span
+                      className="rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wider"
+                      style={{
+                        backgroundColor: conf.bgHex,
+                        color: conf.textHex,
+                        border: `1px solid ${conf.borderHex}`,
+                      }}
+                    >
+                      {conf.shortLabel}
+                    </span>
+                    <span className="text-xs font-bold text-slate-400">
+                      {v.yearRange}
+                    </span>
+                  </div>
+                  <div className="text-base font-extrabold leading-tight text-[#0F172A]">
+                    {v.name}
+                  </div>
+                  <div className="mt-0.5 text-xs font-bold text-slate-500">
+                    {v.brand} • {v.shutoffs.length} Shutoff
+                    {v.shutoffs.length === 1 ? '' : 's'}
+                  </div>
                 </div>
-                <div className="text-base font-extrabold leading-tight text-[#0F172A]">
-                  {v.name}
-                </div>
-                <div className="mt-0.5 text-xs font-bold text-slate-500">
-                  {v.brand} • {v.shutoffs.length} Shutoff
-                  {v.shutoffs.length === 1 ? '' : 's'}
-                </div>
-              </div>
-              <span className="text-xl font-extrabold text-[#0F172A]">→</span>
-            </button>
-          ))}
+                <span className="text-xl font-extrabold text-[#0F172A]">→</span>
+              </button>
+            );
+          })}
 
           {modelListVehicles.length === 0 && (
             <div className="grid h-24 place-items-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm font-extrabold text-slate-400">
@@ -306,12 +353,22 @@ export function VehiclePicker({
             SMART X-RAY
           </span>
 
-          {!isOnline && (
+          {!isOnline ? (
             <span className="absolute right-4 flex h-8 items-center gap-1.5 rounded-full bg-[#16A34A] px-2.5 text-[10px] font-extrabold text-white">
               <span className="sx-pulse h-2 w-2 rounded-full bg-white" />
               OFFLINE
             </span>
+          ) : (
+            <span className="absolute right-4 flex h-7 items-center gap-1 rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2 text-[10px] font-extrabold text-[#15803D]">
+              0 KB NET
+            </span>
           )}
+        </div>
+
+        {/* Live Offline Footprint Telemetry Bar */}
+        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2 border-t border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[10px] font-extrabold tracking-wider text-slate-600">
+          <span>OFFLINE PWA: {vehicles.length} INDIAN MODELS</span>
+          <span>{OFFLINE_CATALOG_KB} KB CATALOG • 0 KB NETWORK</span>
         </div>
 
         {/* 4-Language Segmented Row (EN | हिन्दी | മലയാളം | தமிழ்) */}
@@ -445,37 +502,52 @@ export function VehiclePicker({
 
         {/* Quick-Access Vehicle Cards */}
         <div className="flex flex-col gap-3">
-          {homeVehicles.map((v) => (
-            <button
-              key={v.id}
-              type="button"
-              onClick={() => onSelectVehicle(v)}
-              className="w-full rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition-colors active:bg-slate-50"
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white"
-                  style={{ backgroundColor: FUEL_COLOR[v.fuelType] }}
-                >
-                  {v.fuelType === 'EV' && <Zap className="h-3 w-3" />}
-                  {FUEL_SHORT_LABEL[v.fuelType]}
-                </span>
-                <span className="text-xs font-bold text-slate-500">
-                  {v.yearRange}
-                </span>
-              </div>
-              <div className="mt-3 text-xl font-extrabold text-[#0F172A]">
-                {v.name}
-              </div>
-              <div className="mt-2 flex items-center justify-between text-xs font-extrabold text-[#B45309]">
-                <span className="flex items-center gap-1.5">
-                  <AlertTriangle className="h-4 w-4" />
-                  {v.shutoffs.length} SHUTOFF{v.shutoffs.length === 1 ? '' : 'S'}
-                </span>
-                <span className="text-base text-[#0F172A]">→</span>
-              </div>
-            </button>
-          ))}
+          {homeVehicles.map((v) => {
+            const conf = getVehicleConfidence(v, localCngRetrofitToggle);
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => onSelectVehicle(v)}
+                className="w-full rounded-2xl border border-[#E2E8F0] bg-white p-4 text-left shadow-sm transition-colors active:bg-slate-50"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-extrabold tracking-widest text-white"
+                      style={{ backgroundColor: FUEL_COLOR[v.fuelType] }}
+                    >
+                      {v.fuelType === 'EV' && <Zap className="h-3 w-3" />}
+                      {FUEL_SHORT_LABEL[v.fuelType]}
+                    </span>
+                    <span
+                      className="rounded-md px-2 py-0.5 text-[10px] font-extrabold tracking-wider"
+                      style={{
+                        backgroundColor: conf.bgHex,
+                        color: conf.textHex,
+                        border: `1px solid ${conf.borderHex}`,
+                      }}
+                    >
+                      {conf.shortLabel}
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold text-slate-500">
+                    {v.yearRange}
+                  </span>
+                </div>
+                <div className="mt-3 text-xl font-extrabold text-[#0F172A]">
+                  {v.name}
+                </div>
+                <div className="mt-2 flex items-center justify-between text-xs font-extrabold text-[#B45309]">
+                  <span className="flex items-center gap-1.5">
+                    <AlertTriangle className="h-4 w-4" />
+                    {v.shutoffs.length} SHUTOFF{v.shutoffs.length === 1 ? '' : 'S'}
+                  </span>
+                  <span className="text-base text-[#0F172A]">→</span>
+                </div>
+              </button>
+            );
+          })}
 
           {homeVehicles.length === 0 && (
             <div className="grid h-16 place-items-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm font-extrabold text-slate-400">

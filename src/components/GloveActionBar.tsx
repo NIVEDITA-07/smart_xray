@@ -31,7 +31,7 @@ export function GloveActionBar({
   return (
     <nav
       aria-label="Glove Action Bar"
-      className="sticky bottom-0 z-30 border-t border-[#E2E8F0] bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+      className="no-print sticky bottom-0 z-30 border-t border-[#E2E8F0] bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
     >
       <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-2">
         <button
