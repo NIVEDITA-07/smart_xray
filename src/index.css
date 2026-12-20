@@ -100,6 +100,69 @@
   animation: sx-scan 2.2s ease-in-out infinite;
 }
 
+/* Animated Splash & X-Ray Loader Keyframes */
+@keyframes sx-xray-sweep {
+  0% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(276px);
+  }
+  100% {
+    transform: translateX(0px);
+  }
+}
+
+@keyframes sx-radar-ring {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes sx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sx-loader-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.sx-xray-sweep {
+  animation: sx-xray-sweep 1.8s ease-in-out infinite;
+}
+
+.sx-radar-ring {
+  animation: sx-radar-ring 2s ease-out infinite;
+}
+
+.sx-radar-ring-delayed {
+  animation: sx-radar-ring 2s ease-out 0.9s infinite;
+}
+
+.sx-spin-slow {
+  animation: sx-spin 3.2s linear infinite;
+}
+
+.sx-spin-reverse {
+  animation: sx-spin 1.6s linear reverse infinite;
+}
+
+.sx-loader-bar {
+  animation: sx-loader-bar 1s ease-in-out infinite;
+}
+
 /* Hide scrollbar indicators while keeping smooth touch scrolling */
 * {
   scrollbar-width: none;

@@ -349,9 +349,16 @@ export function VehiclePicker({
       {/* Sticky Top Header (Centered Minimal SMART X-RAY Wordmark) */}
       <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white pt-[env(safe-area-inset-top)]">
         <div className="relative mx-auto flex h-16 w-full max-w-xl items-center justify-center px-4">
-          <span className="text-lg font-extrabold tracking-[0.1em] text-[#0F172A]">
-            SMART X-RAY
-          </span>
+          <div className="flex items-center gap-2">
+            <img
+              src="/favicon.svg"
+              alt="Smart X-Ray Logo"
+              className="h-8 w-8 rounded-lg shadow-sm"
+            />
+            <span className="text-lg font-extrabold tracking-[0.1em] text-[#0F172A]">
+              SMART X-RAY
+            </span>
+          </div>
 
           {!isOnline ? (
             <span className="absolute right-4 flex h-8 items-center gap-1.5 rounded-full bg-[#16A34A] px-2.5 text-[10px] font-extrabold text-white">

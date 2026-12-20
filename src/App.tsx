@@ -18,11 +18,13 @@ import {
   triggerFireModeFeedback,
   triggerHaptic,
 } from './audio/hapticFeedback';
+import { AnimatedSplashScreen } from './components/AnimatedSplashScreen';
 import { FireBlastOverlay } from './components/FireBlastOverlay';
 import { GloveActionBar } from './components/GloveActionBar';
 import { Handoff108Modal } from './components/Handoff108Modal';
 import { PeelPeekBanner } from './components/PeelPeekBanner';
 import { QrScannerModal } from './components/QrScannerModal';
+import { ScanLoaderOverlay } from './components/ScanLoaderOverlay';
 import { VehiclePicker } from './components/VehiclePicker';
 import { XRayCanvas, type DisplayMode } from './components/XRayCanvas';
 
@@ -63,6 +65,10 @@ export default function App() {
   const [displayMode, setDisplayMode] = useState<DisplayMode>('traffic_light');
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [isHandoffOpen, setIsHandoffOpen] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+  const [scanningVehicleName, setScanningVehicleName] = useState<string | null>(
+    null
+  );
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [readyInSeconds, setReadyInSeconds] = useState<number>(1.2);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -70,6 +76,7 @@ export default function App() {
   );
 
   const speakTimerRef = useRef<number | null>(null);
+  const scanLoaderTimerRef = useRef<number | null>(null);
   const pickerStartRef = useRef<number>(0);
 
   useEffect(() => {
@@ -84,6 +91,9 @@ export default function App() {
       window.removeEventListener('offline', handleOffline);
       if (speakTimerRef.current !== null) {
         window.clearTimeout(speakTimerRef.current);
+      }
+      if (scanLoaderTimerRef.current !== null) {
+        window.clearTimeout(scanLoaderTimerRef.current);
       }
       stopSpeaking();
     };
@@ -145,12 +155,22 @@ export default function App() {
     speakEmergencyPrompt(autoSpeakText, lang);
   }, [screen, autoSpeakKey, autoSpeakText, lang]);
 
+  const handleSplashComplete = useCallback(() => {
+    pickerStartRef.current =
+      typeof performance !== 'undefined' ? performance.now() : 0;
+    setShowSplash(false);
+  }, []);
+
   const handleSelectVehicle = useCallback((vehicle: VehicleProfile) => {
     const now = typeof performance !== 'undefined' ? performance.now() : 0;
     const elapsedSec = Math.max(0.1, (now - pickerStartRef.current) / 1000);
     setReadyInSeconds(elapsedSec > 120 ? 1.8 : elapsedSec);
 
     triggerHaptic(35);
+    setScanningVehicleName(vehicle.name);
+    if (scanLoaderTimerRef.current !== null) {
+      window.clearTimeout(scanLoaderTimerRef.current);
+    }
     setSelectedVehicle(vehicle);
     setDamagedZones([]);
     setOrientation('upright');
@@ -160,6 +180,10 @@ export default function App() {
     setIsScannerOpen(false);
     setScreen('cockpit');
     window.scrollTo({ top: 0, behavior: 'instant' });
+
+    scanLoaderTimerRef.current = window.setTimeout(() => {
+      setScanningVehicleName(null);
+    }, 460);
   }, []);
 
   const handleBackFromCockpit = useCallback(() => {
@@ -467,6 +491,12 @@ export default function App() {
         matchVehicle={matchVehicleFromInput}
         startScanner={startQrScanner}
       />
+
+      {/* Animated Boot Splash Screen */}
+      {showSplash && <AnimatedSplashScreen onComplete={handleSplashComplete} />}
+
+      {/* Animated Chassis Scan Loader Overlay */}
+      <ScanLoaderOverlay vehicleName={scanningVehicleName} />
     </>
   );
 }
