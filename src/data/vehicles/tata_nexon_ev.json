@@ -1,0 +1,255 @@
+{
+  "id": "tata_nexon_ev",
+  "name": "Tata Nexon EV",
+  "brand": "Tata Motors",
+  "fuelType": "EV",
+  "yearRange": "2020-2026",
+  "sourceNote": "HERO [ENGINEERING PROTOTYPE — PENDING OEM RESCUE SHEET]",
+  "qrCodes": ["SXR-NEXON-EV", "KL-07-EV-2026", "NEXON-EV"],
+  "prdVentDirection": "none",
+  "hazards": [
+    {
+      "id": "hv_pack_nexon",
+      "type": "hv_battery",
+      "label": "320V-400V Underfloor HV Battery",
+      "isoColor": "#FFA500",
+      "points": [
+        { "x": 340, "y": 155 },
+        { "x": 660, "y": 155 },
+        { "x": 660, "y": 345 },
+        { "x": 340, "y": 345 }
+      ]
+    },
+    {
+      "id": "hv_bus_nexon",
+      "type": "hv_cable",
+      "label": "Forward HV Orange Cable Bus",
+      "isoColor": "#FFA500",
+      "points": [
+        { "x": 160, "y": 235 },
+        { "x": 340, "y": 235 },
+        { "x": 340, "y": 265 },
+        { "x": 160, "y": 265 }
+      ]
+    },
+    {
+      "id": "lv_batt_nexon",
+      "type": "lv_battery",
+      "label": "12V Auxiliary Battery",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 115, "y": 120 },
+        { "x": 165, "y": 120 },
+        { "x": 165, "y": 170 },
+        { "x": 115, "y": 170 }
+      ]
+    },
+    {
+      "id": "airbag_left_nexon",
+      "type": "airbag_inflator",
+      "label": "Left Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 118 },
+        { "x": 660, "y": 118 },
+        { "x": 660, "y": 136 },
+        { "x": 340, "y": 136 }
+      ]
+    },
+    {
+      "id": "airbag_right_nexon",
+      "type": "airbag_inflator",
+      "label": "Right Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 364 },
+        { "x": 660, "y": 364 },
+        { "x": 660, "y": 382 },
+        { "x": 340, "y": 382 }
+      ]
+    },
+    {
+      "id": "pretensioner_left_nexon",
+      "type": "pretensioner",
+      "label": "Left B-Pillar Pretensioner",
+      "isoColor": "#982B8F",
+      "points": [
+        { "x": 475, "y": 138 },
+        { "x": 505, "y": 138 },
+        { "x": 505, "y": 154 },
+        { "x": 475, "y": 154 }
+      ]
+    },
+    {
+      "id": "pretensioner_right_nexon",
+      "type": "pretensioner",
+      "label": "Right B-Pillar Pretensioner",
+      "isoColor": "#982B8F",
+      "points": [
+        { "x": 475, "y": 346 },
+        { "x": 505, "y": 346 },
+        { "x": 505, "y": 362 },
+        { "x": 475, "y": 362 }
+      ]
+    },
+    {
+      "id": "boron_left_nexon",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar Reinforcement (Left)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 482, "y": 75 },
+        { "x": 518, "y": 75 },
+        { "x": 518, "y": 110 },
+        { "x": 482, "y": 110 }
+      ]
+    },
+    {
+      "id": "boron_right_nexon",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar Reinforcement (Right)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 482, "y": 390 },
+        { "x": 518, "y": 390 },
+        { "x": 518, "y": 425 },
+        { "x": 482, "y": 425 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "nexon_lv_loop",
+      "priority": 1,
+      "label": "Under-Bonnet 12V Cut Loop",
+      "actionShort": "Double-cut yellow 12V loop under front bonnet",
+      "accessZone": "front",
+      "position": { "x": 140, "y": 145 },
+      "waitSeconds": 60
+    },
+    {
+      "id": "nexon_rear_msd",
+      "priority": 2,
+      "label": "Rear Boot HV Service Disconnect",
+      "actionShort": "Lift boot floor & pull orange HV service plug",
+      "accessZone": "rear",
+      "position": { "x": 760, "y": 250 },
+      "waitSeconds": 120
+    },
+    {
+      "id": "nexon_right_fuse",
+      "priority": 3,
+      "label": "Driver-Side Cabin HV Fuse Pull",
+      "actionShort": "Pull F17 HV relay inside right dash fuse box",
+      "accessZone": "right",
+      "position": { "x": 325, "y": 395 },
+      "waitSeconds": 120
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "nexon_l_a",
+      "pillarName": "Left A-Pillar Upper",
+      "start": { "x": 285, "y": 72 },
+      "end": { "x": 315, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_nexon"]
+    },
+    {
+      "id": "nexon_l_b",
+      "pillarName": "Left B-Pillar Upper",
+      "start": { "x": 490, "y": 72 },
+      "end": { "x": 510, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_nexon", "pretensioner_left_nexon"]
+    },
+    {
+      "id": "nexon_l_c",
+      "pillarName": "Left C-Pillar Upper",
+      "start": { "x": 675, "y": 72 },
+      "end": { "x": 705, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_nexon"]
+    },
+    {
+      "id": "nexon_r_a",
+      "pillarName": "Right A-Pillar Upper",
+      "start": { "x": 285, "y": 428 },
+      "end": { "x": 315, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_nexon"]
+    },
+    {
+      "id": "nexon_r_b",
+      "pillarName": "Right B-Pillar Upper",
+      "start": { "x": 490, "y": 428 },
+      "end": { "x": 510, "y": 402 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_nexon", "pretensioner_right_nexon"]
+    },
+    {
+      "id": "nexon_r_c",
+      "pillarName": "Right C-Pillar Upper",
+      "start": { "x": 675, "y": 428 },
+      "end": { "x": 705, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_nexon"]
+    },
+    {
+      "id": "nexon_roof_rear",
+      "pillarName": "Rear Roof Flap Hinge",
+      "start": { "x": 705, "y": 100 },
+      "end": { "x": 705, "y": 400 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["airbag_left_nexon", "airbag_right_nexon"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "nexon_right_tunnel",
+      "name": "Right-Side B-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["nexon_r_a", "nexon_r_b"],
+      "spokenSummary": {
+        "en": "Shut off 12V loop. Peel trim, then cut right A and B pillars.",
+        "hi": "12V लूप काटें। ट्रिम हटाकर दायां A और B पिलर काटें।",
+        "ml": "12V ലൂപ്പ് മുറിക്കുക. ട്രിം നീക്കി വലത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "nexon_left_tunnel",
+      "name": "Left-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["nexon_l_a", "nexon_l_b"],
+      "spokenSummary": {
+        "en": "Shut off power. Peel trim, cut left A and B pillars for cabin access.",
+        "hi": "पावर बंद करें। ट्रिम हटाकर बायां A और B पिलर काटें।",
+        "ml": "പവർ ഓഫ് ചെയ്യുക. ട്രിം നീക്കി ഇടത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "nexon_roof_flap",
+      "name": "3-Cut Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["nexon_l_a", "nexon_r_a", "nexon_roof_rear"],
+      "spokenSummary": {
+        "en": "Isolate HV. Cut both A-pillars and fold roof back at rear hinge.",
+        "hi": "HV बंद करें। दोनों A-पिलर काटकर छत पीछे मोड़ें।",
+        "ml": "HV ഓഫ് ചെയ്യുക. രണ്ട് A-പില്ലറുകളും മുറിച്ച് മേൽക്കൂര പിന്നിലേക്ക് മടക്കുക."
+      }
+    }
+  ]
+}

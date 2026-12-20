@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart X-Ray — Clean White-Mode UI Wireframe</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --subtle: #f1f5f9;
+      --ev: #ea580c;
+      --ev-bg: #fff7ed;
+      --ev-bd: #fdba74;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-bd: #fca5a5;
+      --water: #0284c7;
+      --water-bg: #f0f9ff;
+      --water-bd: #7dd3fc;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fcd34d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.4;
+      padding: 24px 16px 64px;
+    }
+    .page { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+    .wf-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .wf-note strong { color: var(--ink); font-size: 13px; letter-spacing: -0.01em; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.04em;
+    }
+    .brand h2 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: -1px; }
+    .pill-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .pill.offline { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .seg span {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      color: var(--muted);
+    }
+    .seg span.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .body { padding: 20px; display: grid; gap: 16px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+    }
+    .search-box {
+      min-height: 52px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--bg);
+    }
+    .btn {
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .btn.primary { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .btn.amber { background: var(--amber-bg); color: #92400e; border-color: var(--amber-bd); }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+    }
+    .chip.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .v-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      gap: 10px;
+    }
+    .v-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .tag.ev { background: var(--ev-bg); color: var(--ev); border-color: var(--ev-bd); }
+    .tag.cng { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-bd); }
+    .tag.ice { background: var(--subtle); color: #334155; border-color: var(--border-strong); }
+    .tag.retro { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-bd); }
+    .tag.prov { background: var(--bg); color: var(--muted); border-color: var(--border); }
+    .v-card h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .v-card p { font-size: 12px; color: var(--muted); }
+    .v-card.dashed { border-style: dashed; background: var(--bg); }
+
+    /* Cockpit */
+    .alert-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .alert {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert.warn { background: var(--amber-bg); border-color: var(--amber-bd); color: #92400e; }
+    .alert.info { background: var(--bg); border-color: var(--border); color: #334155; }
+    .cockpit-grid { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    .side-rail { display: grid; gap: 10px; }
+    .side-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      padding: 12px 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .side-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .step-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ok);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-item strong { font-size: 12px; display: block; color: var(--ink); }
+    .step-item span { font-size: 11px; color: var(--muted); }
+    .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .kv {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .kv small { display: block; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kv b { font-size: 11px; color: var(--ink); }
+    .script-box {
+      background: var(--subtle);
+      border-left: 3px solid var(--ink);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #334155;
+      font-style: italic;
+    }
+    .shutoff-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #78350f;
+    }
+    .shutoff-box b { display: block; margin-bottom: 2px; }
+    .canvas-shell {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fcfdff;
+      padding: 12px;
+    }
+    .canvas-shell svg { width: 100%; height: auto; display: block; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .peel-strip {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 14px 20px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .act {
+      min-height: 58px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+    .act small { font-size: 10px; font-weight: 500; color: var(--muted); }
+    .act.fire { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .act.fire small { color: #fee2e2; }
+    .act.voice { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+    .act.voice small { color: #cbd5e1; }
+
+    /* Fire wireframe split */
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fire-card {
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .fire-card.cng { background: var(--danger-bg); border-color: var(--danger-bd); }
+    .fire-card.ev { background: var(--water-bg); border-color: var(--water-bd); }
+    .fire-head { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+    .fire-card.cng .fire-head { color: #991b1b; }
+    .fire-card.ev .fire-head { color: #075985; }
+    .fire-diagram {
+      height: 120px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .fire-list { list-style: none; display: grid; gap: 6px; font-size: 12px; color: #334155; }
+    .fire-list li::before { content: "• "; font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .cockpit-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .toolbar, .grid-3, .alert-row, .split-2, .action-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="wf-note">
+      <div><strong>Smart X-Ray — UI Wireframe Preview (Non-Functional Layout)</strong> • Professional Minimal White Mode</div>
+      <div>Static visual blueprint for Member 2 • Glove-ready &ge; 56px targets</div>
+    </div>
+
+    <!-- SCREEN 1: VEHICLE PICKER -->
+    <div>
+      <div class="section-label">Screen 1 — &lt; 5 Second Vehicle Lookup (263 Indian Models)</div>
+      <div class="frame">
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo-mark">SX</div>
+            <div>
+              <h2>Smart X-Ray</h2>
+              <span>101 Fire &amp; Rescue • 1033 NHAI Patrol</span>
+            </div>
+          </div>
+          <div class="pill-row">
+            <span class="pill offline"><span class="dot"></span>100% OFFLINE ACTIVE</span>
+            <div class="seg"><span class="active">EN</span><span>HI</span><span>ML</span></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="toolbar">
+            <div class="search-box">Search 263 Indian vehicles (e.g., Nexon EV, WagonR CNG, Creta, Bus)...</div>
+            <div class="btn primary">Scan QR / Plate</div>
+            <div class="btn amber">Local CNG Kit: OFF</div>
+          </div>
+          <div class="filters">
+            <span class="chip active">HERO (9)</span>
+            <span class="chip">ALL (263)</span>
+            <span class="chip">EV</span>
+            <span class="chip">CNG</span>
+            <span class="chip">HYBRID</span>
+            <span class="chip">PETROL / BORON</span>
+          </div>
+          <div class="grid-3">
+            <div class="v-card">
+              <div class="v-top"><span class="tag ev">EV</span><span class="tag prov">HERO</span></div>
+              <h3>Tata Nexon EV</h3>
+              <p>Tata Motors • 2020–2026 • Pending OEM Sheet</p>
+            </div>
+            <div class="v-card">
+              <div class="v-top"><span class="tag cng">CNG FACTORY</span><span class="tag prov">HERO</span></div>
+              <h3>Maruti WagonR S-CNG</h3>
+              <p>Maruti Suzuki • 2019–2026 • OEM Manual Shutoff</p>
+            </div>
+            <div class="v-card">
+              <div class="v-top"><span class="tag cng">CNG TWIN</span><span class="tag prov">HERO</span></div>
+              <h3>Tata Punch iCNG</h3>
+              <p>Tata Motors • 2023–2026 • Under-Floor Twin</p>
+            </div>
+            <div class="v-card">
+              <div class="v-top"><span class="tag ev">EV</span><span class="tag prov">HERO</span></div>
+              <h3>MG ZS EV (ISO 17840)</h3>
+              <p>MG Motor • 2020–2026 • ISO 17840 Reference</p>
+            </div>
+            <div class="v-card">
+              <div class="v-top"><span class="tag ice">PETROL / BORON</span><span class="tag prov">HERO</span></div>
+              <h3>Mahindra XUV700</h3>
+              <p>Mahindra • 2021–2026 • 6-Airbag Boron SUV</p>
+            </div>
+            <div class="v-card dashed">
+              <div class="v-top"><span class="tag retro">FALLBACK</span><span class="tag prov">SAFE</span></div>
+              <h3>Unlisted Wreck / Unknown</h3>
+              <p>Applies wide conservative no-cut envelope</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: X-RAY COCKPIT -->
+    <div>
+      <div class="section-label">Screen 2 — Crash-Aware X-Ray Extrication Cockpit (1000×500 RHD Facing LEFT)</div>
+      <div class="frame">
+        <div class="topbar">
+          <div class="brand">
+            <span class="pill">&larr; Vehicles</span>
+            <div>
+              <h2>Tata Nexon EV</h2>
+              <span>HERO [ENGINEERING PROTOTYPE — PENDING OEM SHEET]</span>
+            </div>
+          </div>
+          <div class="pill-row">
+            <div class="seg"><span class="active">Traffic Light</span><span>ISO 17840</span></div>
+            <div class="seg"><span class="active">Heavy</span><span>Basic</span></div>
+            <div class="seg"><span class="active">EN</span><span>HI</span><span>ML</span></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="alert-row">
+            <div class="alert warn">
+              <span>BACKUP SHUTOFF ACTIVE: Lift boot floor &amp; pull orange HV plug</span>
+              <span>FRONT CRUSHED</span>
+            </div>
+            <div class="alert info">
+              <span>Orientation: UPRIGHT • Trapped Seat: Driver (RHD)</span>
+              <span>Right B-Pillar Tunnel</span>
+            </div>
+          </div>
+
+          <div class="cockpit-grid">
+            <div class="canvas-shell">
+              <svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+                <!-- Outer body -->
+                <rect x="60" y="70" width="880" height="360" rx="52" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5" />
+                <!-- Crushed front zone -->
+                <rect x="60" y="70" width="220" height="360" rx="48" fill="#fee2e2" fill-opacity="0.65" stroke="#dc2626" stroke-width="2" stroke-dasharray="6,4" />
+                <text x="170" y="102" font-size="13" font-weight="700" fill="#991b1b" text-anchor="middle">FRONT (CRUSHED)</text>
+                <!-- Zone dividers -->
+                <line x1="280" y1="70" x2="280" y2="430" stroke="#cbd5e1" stroke-width="2" />
+                <line x1="720" y1="70" x2="720" y2="430" stroke="#cbd5e1" stroke-width="2" />
+                <!-- Cabin roof label -->
+                <text x="500" y="52" font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">CABIN / ROOF (TAP TO TOGGLE DAMAGE)</text>
+                <text x="830" y="52" font-size="12" font-weight="700" fill="#64748b" text-anchor="middle">REAR BOOT</text>
+                <text x="28" y="150" font-size="12" font-weight="700" fill="#64748b">L</text>
+                <text x="18" y="360" font-size="12" font-weight="700" fill="#64748b">R</text>
+                <!-- HV Battery Pack (Red No-Cut in Traffic Light mode) -->
+                <rect x="340" y="155" width="320" height="190" rx="10" fill="#dc2626" fill-opacity="0.16" stroke="#dc2626" stroke-width="2.5" />
+                <text x="500" y="256" font-size="14" font-weight="700" fill="#991b1b" text-anchor="middle">DO NOT CUT — HV PACK</text>
+                <!-- HV Cable -->
+                <rect x="160" y="235" width="180" height="30" rx="6" fill="#dc2626" fill-opacity="0.22" stroke="#dc2626" stroke-width="2" />
+                <!-- Curtain Airbag Inflators -->
+                <rect x="340" y="118" width="320" height="18" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#dc2626" stroke-width="1.5" />
+                <rect x="340" y="364" width="320" height="18" rx="4" fill="#dc2626" fill-opacity="0.28" stroke="#dc2626" stroke-width="1.5" />
+                <!-- Trapped seat marker (RHD Driver) -->
+                <rect x="382" y="292" width="58" height="44" rx="8" fill="#0f172a" fill-opacity="0.08" stroke="#0f172a" stroke-width="2" />
+                <text x="411" y="318" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">DRV</text>
+                <!-- Backup Shutoff Ring (Yellow/Amber) -->
+                <circle cx="760" cy="250" r="22" fill="#fef3c7" stroke="#d97706" stroke-width="3" />
+                <circle cx="760" cy="250" r="7" fill="#d97706" />
+                <text x="822" y="254" font-size="12" font-weight="700" fill="#92400e">SHUTOFF #2</text>
+                <!-- Cut 1 & Cut 2 (Emerald dashed) -->
+                <line x1="285" y1="428" x2="315" y2="402" stroke="#059669" stroke-width="6" stroke-dasharray="7,4" stroke-linecap="round" />
+                <circle cx="300" cy="456" r="14" fill="#059669" />
+                <text x="300" y="461" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+
+                <line x1="490" y1="428" x2="510" y2="402" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-dasharray="7,4" />
+                <circle cx="500" cy="456" r="14" fill="#059669" />
+                <text x="500" y="461" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+              </svg>
+              <div class="legend">
+                <span><i class="sw" style="background:#d97706"></i>Active Shutoff</span>
+                <span><i class="sw" style="background:#dc2626"></i>No-Cut Hazard / Crushed Zone</span>
+                <span><i class="sw" style="background:#059669"></i>Safe Cut Sequence (1 &rarr; 2)</span>
+                <span style="margin-left:auto;font-weight:500;">Tap any car zone to toggle crush damage</span>
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE PANEL -->
+            <aside class="side-rail">
+              <div class="side-card">
+                <div class="side-title"><span>Active Shutoff</span><span style="color:#b45309">PRIORITY #2</span></div>
+                <div class="shutoff-box">
+                  <b>Rear Boot HV Service Plug</b>
+                  Lift boot floor &amp; pull orange MSD plug. Wait <strong>120s</strong> for capacitor discharge.
+                </div>
+              </div>
+
+              <div class="side-card">
+                <div class="side-title"><span>Cut Sequence</span><span style="color:#059669">2 CUTS • SAFE</span></div>
+                <div class="step-item">
+                  <div class="step-num">1</div>
+                  <div><strong>Right A-Pillar Upper</strong><span>High-strength steel &bull; Peel trim first</span></div>
+                </div>
+                <div class="step-item">
+                  <div class="step-num">2</div>
+                  <div><strong>Right B-Pillar Upper</strong><span>Boron steel &bull; Use heavy hydraulic</span></div>
+                </div>
+              </div>
+
+              <div class="side-card">
+                <div class="side-title"><span>Incident State</span></div>
+                <div class="kv-grid">
+                  <div class="kv"><small>Orientation</small><b>Upright</b></div>
+                  <div class="kv"><small>Trapped Seat</small><b>Driver (RHD)</b></div>
+                  <div class="kv"><small>Crushed Zone</small><b style="color:#dc2626">Front</b></div>
+                  <div class="kv"><small>Tool Class</small><b>Heavy Hyd.</b></div>
+                </div>
+              </div>
+
+              <div class="side-card">
+                <div class="side-title"><span>Walkie-Talkie Script</span><span>EN-IN</span></div>
+                <div class="script-box">"Primary front shutoff blocked. Pull rear boot HV plug. Peel trim, cut right A and B pillars."</div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="peel-strip">
+            <span>PEEL &amp; PEEK BEFORE EVERY CUT &bull; 5-10-20 AIRBAG STANDOFF</span>
+            <span>OFFICER-IN-CHARGE MAKES FINAL CALL</span>
+          </div>
+        </div>
+        <div class="action-bar">
+          <div class="act">CAR FLIPPED<small>Cycle Orientation</small></div>
+          <div class="act">LOCAL CNG KIT<small>Conservative Mode</small></div>
+          <div class="act fire">FIRE / HISS / SMOKE<small>Opposite-Water Mode</small></div>
+          <div class="act voice">REPEAT VOICE<small>EN / HI / ML Audio</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: OPPOSITE-WATER FIRE OVERLAYS -->
+    <div>
+      <div class="section-label">Screen 3 — Opposite-Water Fire Mode Overlays (Wireframe Comparison)</div>
+      <div class="split-2">
+        <div class="fire-card cng">
+          <div class="fire-head">CNG / RETROFIT: DO NOT SPRAY WATER ON CYLINDERS</div>
+          <div class="fire-diagram">
+            <svg viewBox="0 0 360 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="150" cy="55" r="46" fill="#fee2e2" fill-opacity="0.5" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4" />
+              <circle cx="150" cy="55" r="24" fill="#fecaca" fill-opacity="0.55" stroke="#dc2626" stroke-width="1.5" />
+              <rect x="134" y="46" width="32" height="18" rx="4" fill="#0f172a" />
+              <polygon points="166,51 225,38 225,72 166,59" fill="#f97316" fill-opacity="0.45" stroke="#ea580c" stroke-width="1.5" />
+              <line x1="78" y1="92" x2="122" y2="66" stroke="#059669" stroke-width="3" />
+              <text x="64" y="100" font-size="10" font-weight="700" fill="#065f46">45°</text>
+              <text x="275" y="48" font-size="10" font-weight="700" fill="#991b1b">PRD 104°C JET</text>
+              <text x="275" y="64" font-size="10" font-weight="600" fill="#64748b">100m (330 ft)</text>
+            </svg>
+          </div>
+          <ul class="fire-list">
+            <li>If fire impinges on CNG cylinders or is gas-fed: do not cool PRDs with water</li>
+            <li>Evacuate 100 m perimeter; let venting gas burn out safely</li>
+            <li>Small non-cylinder fires follow standard tactics under Officer-in-Charge</li>
+          </ul>
+        </div>
+        <div class="fire-card ev">
+          <div class="fire-head">EV / HYBRID: CONTINUOUS LARGE-VOLUME WATER</div>
+          <div class="fire-diagram">
+            <svg viewBox="0 0 360 110" width="100%" height="110" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="150" cy="55" r="38" fill="#e0f2fe" fill-opacity="0.6" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,4" />
+              <rect x="130" y="45" width="40" height="20" rx="4" fill="#0f172a" />
+              <path d="M90,34 L126,50 M86,55 L126,55 M90,76 L126,60" stroke="#0284c7" stroke-width="3" stroke-linecap="round" />
+              <text x="255" y="48" font-size="10" font-weight="700" fill="#075985">LARGE WATER</text>
+              <text x="255" y="64" font-size="10" font-weight="600" fill="#64748b">30m Upwind Smoke</text>
+            </svg>
+          </div>
+          <ul class="fire-list">
+            <li>Establish 30 m upwind exclusion zone (HF / battery smoke)</li>
+            <li>Apply continuous large volumes of water to cool HV pack</li>
+            <li>Do NOT puncture, pry, or breach the HV battery casing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,225 @@
+{
+  "id": "mahindra_xuv700_suv",
+  "name": "Mahindra XUV700",
+  "brand": "Mahindra",
+  "fuelType": "PETROL_BORON",
+  "yearRange": "2021-2026",
+  "sourceNote": "HERO [ENGINEERING PROTOTYPE — PENDING OEM RESCUE SHEET]",
+  "qrCodes": ["SXR-XUV700", "DL-04-XUV-700", "XUV700"],
+  "prdVentDirection": "none",
+  "hazards": [
+    {
+      "id": "petrol_tank_xuv",
+      "type": "petrol_tank",
+      "label": "60L Petrol/Diesel Fuel Tank",
+      "isoColor": "#8B0000",
+      "points": [
+        { "x": 730, "y": 155 },
+        { "x": 850, "y": 155 },
+        { "x": 850, "y": 345 },
+        { "x": 730, "y": 345 }
+      ]
+    },
+    {
+      "id": "lv_batt_xuv",
+      "type": "lv_battery",
+      "label": "12V Primary Battery",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 115, "y": 120 },
+        { "x": 170, "y": 120 },
+        { "x": 170, "y": 170 },
+        { "x": 115, "y": 170 }
+      ]
+    },
+    {
+      "id": "airbag_left_xuv",
+      "type": "airbag_inflator",
+      "label": "Left Full-Length Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 118 },
+        { "x": 660, "y": 118 },
+        { "x": 660, "y": 136 },
+        { "x": 340, "y": 136 }
+      ]
+    },
+    {
+      "id": "airbag_right_xuv",
+      "type": "airbag_inflator",
+      "label": "Right Full-Length Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 364 },
+        { "x": 660, "y": 364 },
+        { "x": 660, "y": 382 },
+        { "x": 340, "y": 382 }
+      ]
+    },
+    {
+      "id": "pretensioner_left_xuv",
+      "type": "pretensioner",
+      "label": "Left Seatbelt Pretensioner",
+      "isoColor": "#982B8F",
+      "points": [
+        { "x": 475, "y": 138 },
+        { "x": 505, "y": 138 },
+        { "x": 505, "y": 154 },
+        { "x": 475, "y": 154 }
+      ]
+    },
+    {
+      "id": "pretensioner_right_xuv",
+      "type": "pretensioner",
+      "label": "Right Seatbelt Pretensioner",
+      "isoColor": "#982B8F",
+      "points": [
+        { "x": 475, "y": 346 },
+        { "x": 505, "y": 346 },
+        { "x": 505, "y": 362 },
+        { "x": 475, "y": 362 }
+      ]
+    },
+    {
+      "id": "boron_left_xuv",
+      "type": "boron_steel",
+      "label": "Heavy Boron A/B Pillar (Left)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 480, "y": 75 },
+        { "x": 520, "y": 75 },
+        { "x": 520, "y": 110 },
+        { "x": 480, "y": 110 }
+      ]
+    },
+    {
+      "id": "boron_right_xuv",
+      "type": "boron_steel",
+      "label": "Heavy Boron A/B Pillar (Right)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 480, "y": 390 },
+        { "x": 520, "y": 390 },
+        { "x": 520, "y": 425 },
+        { "x": 480, "y": 425 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "xuv_front_12v",
+      "priority": 1,
+      "label": "Under-Bonnet 12V Negative Disconnect",
+      "actionShort": "Cut or unbolt 12V negative terminal in engine bay",
+      "accessZone": "front",
+      "position": { "x": 142, "y": 145 },
+      "waitSeconds": 30
+    },
+    {
+      "id": "xuv_rear_fuel_relay",
+      "priority": 2,
+      "label": "Rear Boot Fuel & SRS Fuse Cutoff",
+      "actionShort": "Pull fuel pump & SRS fuse in rear-right boot panel",
+      "accessZone": "rear",
+      "position": { "x": 865, "y": 345 },
+      "waitSeconds": 30
+    },
+    {
+      "id": "xuv_right_dash_fuse",
+      "priority": 3,
+      "label": "Driver-Side Dash Ignition Cutoff",
+      "actionShort": "Pull main ignition relay under right steering column",
+      "accessZone": "right",
+      "position": { "x": 325, "y": 395 },
+      "waitSeconds": 30
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "xuv_r_a",
+      "pillarName": "Right A-Pillar Upper",
+      "start": { "x": 285, "y": 428 },
+      "end": { "x": 315, "y": 402 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_xuv"]
+    },
+    {
+      "id": "xuv_r_b",
+      "pillarName": "Right B-Pillar Upper",
+      "start": { "x": 490, "y": 428 },
+      "end": { "x": 510, "y": 402 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_xuv", "pretensioner_right_xuv"]
+    },
+    {
+      "id": "xuv_l_a",
+      "pillarName": "Left A-Pillar Upper",
+      "start": { "x": 285, "y": 72 },
+      "end": { "x": 315, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_xuv"]
+    },
+    {
+      "id": "xuv_l_b",
+      "pillarName": "Left B-Pillar Upper",
+      "start": { "x": 490, "y": 72 },
+      "end": { "x": 510, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_xuv", "pretensioner_left_xuv"]
+    },
+    {
+      "id": "xuv_roof_rear",
+      "pillarName": "Rear Roof Hinge Cut",
+      "start": { "x": 705, "y": 100 },
+      "end": { "x": 705, "y": 400 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["airbag_left_xuv", "airbag_right_xuv", "petrol_tank_xuv"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "xuv_right_tunnel",
+      "name": "Right-Side B-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["xuv_r_a", "xuv_r_b"],
+      "spokenSummary": {
+        "en": "Disconnect 12V. Peel trim for curtain airbags, cut right boron pillars.",
+        "hi": "12V हटाएं। कर्टेन एयरबैग से बचकर दायां बोरॉन पिलर काटें।",
+        "ml": "12V മാറ്റുക. എയർബാഗ് ഒഴിവാക്കി വലത് ബോറോൺ പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "xuv_left_tunnel",
+      "name": "Left-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["xuv_l_a", "xuv_l_b"],
+      "spokenSummary": {
+        "en": "Cut 12V. Peel trim before cutting left A and B boron pillars.",
+        "hi": "12V काटें। ट्रिम हटाकर बायां A और B पिलर काटें।",
+        "ml": "12V മുറിക്കുക. ട്രിം നീക്കി ഇടത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "xuv_roof_flap",
+      "name": "3-Cut Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["xuv_l_a", "xuv_r_a", "xuv_roof_rear"],
+      "spokenSummary": {
+        "en": "Isolate 12V. Cut A-pillars and fold roof back at C-pillar hinge.",
+        "hi": "12V बंद करें। A-पिलर काटकर छत पीछे मोड़ें।",
+        "ml": "12V ഓഫ് ചെയ്യുക. A-പില്ലറുകൾ മുറിച്ച് മേൽക്കൂര പിന്നിലേക്ക് മടക്കുക."
+      }
+    }
+  ]
+}

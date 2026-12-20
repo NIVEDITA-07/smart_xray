@@ -1,0 +1,232 @@
+{
+  "EV_SUV_FLOOR_PACK": {
+    "fuelType": "EV",
+    "prdVentDirection": "none",
+    "hazards": [
+      { "id": "hv_pack", "type": "hv_battery", "label": "Underfloor HV Battery Pack (Conservative Envelope)", "isoColor": "#FFA500", "points": [{"x":340,"y":155},{"x":660,"y":155},{"x":660,"y":345},{"x":340,"y":345}] },
+      { "id": "hv_bus", "type": "hv_cable", "label": "Forward HV Orange Cable Bus", "isoColor": "#FFA500", "points": [{"x":160,"y":235},{"x":340,"y":235},{"x":340,"y":265},{"x":160,"y":265}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Auxiliary Battery", "isoColor": "#FFFF00", "points": [{"x":115,"y":120},{"x":165,"y":120},{"x":165,"y":170},{"x":115,"y":170}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":118},{"x":660,"y":118},{"x":660,"y":136},{"x":340,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":364},{"x":660,"y":364},{"x":660,"y":382},{"x":340,"y":382}] },
+      { "id": "boron_l", "type": "boron_steel", "label": "Boron B-Pillar (Left)", "isoColor": "#008080", "points": [{"x":482,"y":75},{"x":518,"y":75},{"x":518,"y":110},{"x":482,"y":110}] },
+      { "id": "boron_r", "type": "boron_steel", "label": "Boron B-Pillar (Right)", "isoColor": "#008080", "points": [{"x":482,"y":390},{"x":518,"y":390},{"x":518,"y":425},{"x":482,"y":425}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Front 12V Disconnect / Cut Loop", "actionShort": "Disconnect 12V negative or cut loop in front bay", "accessZone": "front", "position": {"x":140,"y":145}, "waitSeconds": 60 },
+      { "id": "s2", "priority": 2, "label": "Rear/Boot HV Service Disconnect", "actionShort": "Lift boot floor & pull orange MSD service plug", "accessZone": "rear", "position": {"x":760,"y":250}, "waitSeconds": 120 },
+      { "id": "s3", "priority": 3, "label": "Cabin HV Interlock Fuse", "actionShort": "Pull HV relay inside right dash fuse box", "accessZone": "right", "position": {"x":325,"y":395}, "waitSeconds": 120 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":400}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["ab_left","ab_right"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Isolate 12V loop. Peel trim, cut right A and B pillars.", "hi": "12V काटें। ट्रिम हटाकर दायां A और B पिलर काटें।", "ml": "12V മുറിക്കുക. ട്രിം നീക്കി വലത് A, B പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Shut off HV. Peel trim, cut left A and B pillars.", "hi": "HV बंद करें। बायां A और B पिलर काटें।", "ml": "HV ഓഫ് ചെയ്യുക. ഇടത് A, B പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Isolate power. Cut both A-pillars and fold roof back.", "hi": "पावर बंद करें। A-पिलर काटकर छत पीछे मोड़ें।", "ml": "പവർ ഓഫ് ചെയ്യുക. A-പില്ലറുകൾ മുറിച്ച് മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "EV_HATCH_COMPACT": {
+    "fuelType": "EV",
+    "prdVentDirection": "none",
+    "hazards": [
+      { "id": "hv_pack", "type": "hv_battery", "label": "Compact Underfloor HV Pack", "isoColor": "#FFA500", "points": [{"x":350,"y":160},{"x":650,"y":160},{"x":650,"y":340},{"x":350,"y":340}] },
+      { "id": "hv_bus", "type": "hv_cable", "label": "Forward HV Cable Bus", "isoColor": "#FFA500", "points": [{"x":170,"y":236},{"x":350,"y":236},{"x":350,"y":264},{"x":170,"y":264}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Auxiliary Battery", "isoColor": "#FFFF00", "points": [{"x":120,"y":120},{"x":170,"y":120},{"x":170,"y":168},{"x":120,"y":168}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":350,"y":120},{"x":640,"y":120},{"x":640,"y":136},{"x":350,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":350,"y":364},{"x":640,"y":364},{"x":640,"y":380},{"x":350,"y":380}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Front 12V Negative Disconnect", "actionShort": "Disconnect 12V negative under compact bonnet", "accessZone": "front", "position": {"x":145,"y":144}, "waitSeconds": 60 },
+      { "id": "s2", "priority": 2, "label": "Rear Hatch Service Plug", "actionShort": "Open rear hatch floor & pull orange HV plug", "accessZone": "rear", "position": {"x":750,"y":250}, "waitSeconds": 120 },
+      { "id": "s3", "priority": 3, "label": "Driver Dash Fuse Box Cutoff", "actionShort": "Pull HV interlock fuse under right dash", "accessZone": "right", "position": {"x":325,"y":395}, "waitSeconds": 120 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":400}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["ab_left","ab_right"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Disconnect 12V. Peel trim, cut right A and B pillars.", "hi": "12V हटाएं। दायां A और B पिलर काटें।", "ml": "12V മാറ്റുക. വലത് A, B പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Isolate HV pack. Peel trim, cut left pillars.", "hi": "HV पैक बंद करें। बायां A और B पिलर काटें।", "ml": "HV പാക്ക് ഓഫ് ചെയ്യുക. ഇടത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Isolate HV. Cut A-pillars and fold roof back.", "hi": "HV बंद करें। A-पिलर काटकर छत मोड़ें।", "ml": "HV ഓഫ് ചെയ്യുക. A-പില്ലറുകൾ മുറിച്ച് മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "CNG_BOOT_SINGLE": {
+    "fuelType": "CNG_FACTORY",
+    "prdVentDirection": "rear_up",
+    "hazards": [
+      { "id": "cng_tank", "type": "cng_tank", "label": "Single Boot CNG Cylinder (200-Bar)", "isoColor": "#00B050", "points": [{"x":740,"y":135},{"x":890,"y":135},{"x":890,"y":365},{"x":740,"y":365}] },
+      { "id": "cng_line", "type": "cng_line", "label": "Underbody High-Pressure CNG Line", "isoColor": "#00B050", "points": [{"x":220,"y":235},{"x":740,"y":235},{"x":740,"y":265},{"x":220,"y":265}] },
+      { "id": "petrol_t", "type": "petrol_tank", "label": "Secondary Petrol Tank", "isoColor": "#8B0000", "points": [{"x":600,"y":175},{"x":675,"y":175},{"x":675,"y":325},{"x":600,"y":325}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Engine-Bay Battery", "isoColor": "#FFFF00", "points": [{"x":115,"y":120},{"x":165,"y":120},{"x":165,"y":170},{"x":115,"y":170}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Side/Curtain Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":118},{"x":620,"y":118},{"x":620,"y":136},{"x":340,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Side/Curtain Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":364},{"x":620,"y":364},{"x":620,"y":382},{"x":340,"y":382}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Boot CNG Manual Valve", "actionShort": "Turn left-side boot CNG valve clockwise to close", "accessZone": "rear", "position": {"x":755,"y":150}, "waitSeconds": 10 },
+      { "id": "s2", "priority": 2, "label": "Engine-Bay 12V Disconnect", "actionShort": "Disconnect 12V negative & pull CNG solenoid fuse", "accessZone": "front", "position": {"x":140,"y":145}, "waitSeconds": 15 },
+      { "id": "s3", "priority": 3, "label": "Cabin CNG Selector Relay", "actionShort": "Turn CNG switch off & pull dash relay", "accessZone": "right", "position": {"x":325,"y":395}, "waitSeconds": 15 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":215}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["cng_tank","cng_line"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Close boot CNG valve clockwise. Cut right pillars.", "hi": "बूट CNG वाल्व बंद करें। दायां A और B पिलर काटें।", "ml": "ബൂട്ട് CNG വാൽവ് അടയ്ക്കുക. വലത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Close CNG valve. Cut left A and B pillars.", "hi": "CNG वाल्व बंद करें। बायां A और B पिलर काटें।", "ml": "CNG വാൽവ് അടയ്ക്കുക. ഇടത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Close CNG valve. Cut A-pillars and fold roof back.", "hi": "CNG वाल्व बंद करें। छत पीछे मोड़ें।", "ml": "CNG വാൽവ് അടയ്ക്കുക. മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "CNG_TWIN_UNDERFLOOR": {
+    "fuelType": "CNG_TWIN",
+    "prdVentDirection": "underbody_rear",
+    "hazards": [
+      { "id": "cng_l", "type": "cng_tank", "label": "Twin Under-Floor CNG Cylinder (Left)", "isoColor": "#00B050", "points": [{"x":730,"y":125},{"x":880,"y":125},{"x":880,"y":225},{"x":730,"y":225}] },
+      { "id": "cng_r", "type": "cng_tank", "label": "Twin Under-Floor CNG Cylinder (Right)", "isoColor": "#00B050", "points": [{"x":730,"y":275},{"x":880,"y":275},{"x":880,"y":375},{"x":730,"y":375}] },
+      { "id": "cng_line", "type": "cng_line", "label": "High-Pressure Underbody CNG Line", "isoColor": "#00B050", "points": [{"x":220,"y":235},{"x":730,"y":235},{"x":730,"y":265},{"x":220,"y":265}] },
+      { "id": "petrol_t", "type": "petrol_tank", "label": "Petrol Tank (Under Rear Bench)", "isoColor": "#8B0000", "points": [{"x":600,"y":175},{"x":675,"y":175},{"x":675,"y":325},{"x":600,"y":325}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Auxiliary Battery", "isoColor": "#FFFF00", "points": [{"x":115,"y":120},{"x":165,"y":120},{"x":165,"y":170},{"x":115,"y":170}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":118},{"x":620,"y":118},{"x":620,"y":136},{"x":340,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":364},{"x":620,"y":364},{"x":620,"y":382},{"x":340,"y":382}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Twin-Cylinder Boot Shutoff Valves", "actionShort": "Lift boot tray & close BOTH twin CNG valves", "accessZone": "rear", "position": {"x":755,"y":250}, "waitSeconds": 10 },
+      { "id": "s2", "priority": 2, "label": "Front 12V & Solenoid Cutoff", "actionShort": "Disconnect 12V negative under front bonnet", "accessZone": "front", "position": {"x":140,"y":145}, "waitSeconds": 15 },
+      { "id": "s3", "priority": 3, "label": "Driver-Side CNG Microswitch Fuse", "actionShort": "Pull CNG ECU fuse inside right dash", "accessZone": "right", "position": {"x":325,"y":395}, "waitSeconds": 15 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":215}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["cng_l","cng_line"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Close twin CNG valves. Cut right A and B pillars.", "hi": "दोनों CNG वाल्व बंद करें। दायां पिलर काटें।", "ml": "ഇരട്ട CNG വാൽവുകൾ അടയ്ക്കുക. വലത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Close twin CNG valves. Cut left pillars.", "hi": "दोनों CNG वाल्व बंद करें। बायां पिलर काटें।", "ml": "ഇരട്ട CNG വാൽവുകൾ അടയ്ക്കുക. ഇടത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Close twin valves. Cut A-pillars and fold roof.", "hi": "दोनों वाल्व बंद करें। छत पीछे मोड़ें।", "ml": "വാൽവുകൾ അടയ്ക്കുക. മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "STRONG_HYBRID_DUAL": {
+    "fuelType": "HYBRID",
+    "prdVentDirection": "none",
+    "hazards": [
+      { "id": "hv_pack", "type": "hv_battery", "label": "Rear/Under-Seat Hybrid HV Pack", "isoColor": "#FFA500", "points": [{"x":560,"y":155},{"x":680,"y":155},{"x":680,"y":345},{"x":560,"y":345}] },
+      { "id": "hv_bus", "type": "hv_cable", "label": "Underbody HV Orange Cable", "isoColor": "#FFA500", "points": [{"x":170,"y":235},{"x":560,"y":235},{"x":560,"y":265},{"x":170,"y":265}] },
+      { "id": "petrol_t", "type": "petrol_tank", "label": "Rear Petrol Fuel Tank", "isoColor": "#8B0000", "points": [{"x":730,"y":155},{"x":860,"y":155},{"x":860,"y":345},{"x":730,"y":345}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Auxiliary Battery", "isoColor": "#FFFF00", "points": [{"x":115,"y":120},{"x":165,"y":120},{"x":165,"y":170},{"x":115,"y":170}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":118},{"x":660,"y":118},{"x":660,"y":136},{"x":340,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Curtain Airbag Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":364},{"x":660,"y":364},{"x":660,"y":382},{"x":340,"y":382}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Front 12V Negative Disconnect", "actionShort": "Disconnect 12V negative under bonnet", "accessZone": "front", "position": {"x":140,"y":145}, "waitSeconds": 60 },
+      { "id": "s2", "priority": 2, "label": "Rear Boot Hybrid MSD Plug", "actionShort": "Open rear service cover & pull orange MSD plug", "accessZone": "rear", "position": {"x":875,"y":150}, "waitSeconds": 180 },
+      { "id": "s3", "priority": 3, "label": "Right Rear Seat HV Fuse", "actionShort": "Pull hybrid interlock relay under right rear cushion", "accessZone": "right", "position": {"x":590,"y":390}, "waitSeconds": 180 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":400}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["hv_pack","petrol_t"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Disconnect 12V. Watch orange hybrid cables, cut right pillars.", "hi": "12V हटाएं। ऑरेंज हाइब्रिड केबल से बचकर दायां पिलर काटें।", "ml": "12V മാറ്റുക. ഹൈബ്രിഡ് കേബിൾ ഒഴിവാക്കി വലത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Isolate hybrid pack. Peel trim, cut left pillars.", "hi": "हाइब्रिड पैक बंद करें। बायां पिलर काटें।", "ml": "ഹൈബ്രിഡ് പാക്ക് ഓഫ് ചെയ്യുക. ഇടത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Isolate 12V and MSD. Fold roof back carefully.", "hi": "12V और MSD हटाएं। छत पीछे मोड़ें।", "ml": "12V-ഉം MSD-ഉം മാറ്റുക. മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "ICE_6AIRBAG_BORON": {
+    "fuelType": "PETROL_BORON",
+    "prdVentDirection": "none",
+    "hazards": [
+      { "id": "petrol_t", "type": "petrol_tank", "label": "Rear Fuel Tank (Petrol/Diesel)", "isoColor": "#8B0000", "points": [{"x":730,"y":155},{"x":855,"y":155},{"x":855,"y":345},{"x":730,"y":345}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Primary Battery", "isoColor": "#FFFF00", "points": [{"x":115,"y":120},{"x":170,"y":120},{"x":170,"y":170},{"x":115,"y":170}] },
+      { "id": "ab_left", "type": "airbag_inflator", "label": "Left Full-Length Curtain Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":118},{"x":660,"y":118},{"x":660,"y":136},{"x":340,"y":136}] },
+      { "id": "ab_right", "type": "airbag_inflator", "label": "Right Full-Length Curtain Inflator", "isoColor": "#FF0000", "points": [{"x":340,"y":364},{"x":660,"y":364},{"x":660,"y":382},{"x":340,"y":382}] },
+      { "id": "pt_left", "type": "pretensioner", "label": "Left Seatbelt Pretensioner", "isoColor": "#982B8F", "points": [{"x":475,"y":138},{"x":505,"y":138},{"x":505,"y":154},{"x":475,"y":154}] },
+      { "id": "pt_right", "type": "pretensioner", "label": "Right Seatbelt Pretensioner", "isoColor": "#982B8F", "points": [{"x":475,"y":346},{"x":505,"y":346},{"x":505,"y":362},{"x":475,"y":362}] },
+      { "id": "boron_l", "type": "boron_steel", "label": "Boron B-Pillar (Left)", "isoColor": "#008080", "points": [{"x":480,"y":75},{"x":520,"y":75},{"x":520,"y":110},{"x":480,"y":110}] },
+      { "id": "boron_r", "type": "boron_steel", "label": "Boron B-Pillar (Right)", "isoColor": "#008080", "points": [{"x":480,"y":390},{"x":520,"y":390},{"x":520,"y":425},{"x":480,"y":425}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Under-Bonnet 12V Disconnect", "actionShort": "Disconnect 12V negative terminal in engine bay", "accessZone": "front", "position": {"x":142,"y":145}, "waitSeconds": 30 },
+      { "id": "s2", "priority": 2, "label": "Rear Boot Fuel/SRS Fuse", "actionShort": "Pull fuel pump & SRS fuse in rear boot panel", "accessZone": "rear", "position": {"x":870,"y":345}, "waitSeconds": 30 },
+      { "id": "s3", "priority": 3, "label": "Dash Ignition Relay Cutoff", "actionShort": "Pull ignition relay under right steering dash", "accessZone": "right", "position": {"x":325,"y":395}, "waitSeconds": 30 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left A-Pillar Upper", "start": {"x":285,"y":72}, "end": {"x":315,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left"] },
+      { "id": "l_b", "pillarName": "Left B-Pillar Upper", "start": {"x":490,"y":72}, "end": {"x":510,"y":98}, "steelGrade": "boron", "accessZone": "left", "nearbyHazards": ["ab_left","pt_left"] },
+      { "id": "r_a", "pillarName": "Right A-Pillar Upper", "start": {"x":285,"y":428}, "end": {"x":315,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right"] },
+      { "id": "r_b", "pillarName": "Right B-Pillar Upper", "start": {"x":490,"y":428}, "end": {"x":510,"y":402}, "steelGrade": "boron", "accessZone": "right", "nearbyHazards": ["ab_right","pt_right"] },
+      { "id": "roof_r", "pillarName": "Rear Roof Flap Hinge", "start": {"x":705,"y":100}, "end": {"x":705,"y":400}, "steelGrade": "high_strength", "accessZone": "roof", "nearbyHazards": ["ab_left","ab_right","petrol_t"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right-Side B-Pillar Tunnel", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Disconnect 12V. Peel trim for airbags, cut right boron pillars.", "hi": "12V हटाएं। एयरबैग से बचकर दायां बोरॉन पिलर काटें।", "ml": "12V മാറ്റുക. എയർബാഗ് ഒഴിവാക്കി വലത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left-Side Opposite Access", "targetSeats": ["front_pass","rear_left","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Cut 12V. Peel trim, cut left boron pillars.", "hi": "12V काटें। बायां बोरॉन पिलर काटें।", "ml": "12V മുറിക്കുക. ഇടത് പില്ലറുകൾ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "3-Cut Roof Flap", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Isolate 12V. Cut A-pillars and fold roof back.", "hi": "12V बंद करें। A-पिलर काटकर छत पीछे मोड़ें।", "ml": "12V ഓഫ് ചെയ്യുക. മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "COMMERCIAL_CNG_LCV": {
+    "fuelType": "CNG_FACTORY",
+    "prdVentDirection": "underbody_rear",
+    "hazards": [
+      { "id": "cng_l", "type": "cng_tank", "label": "Left Chassis-Mounted CNG Tank", "isoColor": "#00B050", "points": [{"x":540,"y":130},{"x":850,"y":130},{"x":850,"y":218},{"x":540,"y":218}] },
+      { "id": "cng_r", "type": "cng_tank", "label": "Right Chassis-Mounted CNG Tank", "isoColor": "#00B050", "points": [{"x":540,"y":282},{"x":850,"y":282},{"x":850,"y":370},{"x":540,"y":370}] },
+      { "id": "cng_line", "type": "cng_line", "label": "Frame-Rail CNG Fuel Line", "isoColor": "#00B050", "points": [{"x":200,"y":235},{"x":540,"y":235},{"x":540,"y":265},{"x":200,"y":265}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "12V Chassis Battery", "isoColor": "#FFFF00", "points": [{"x":380,"y":95},{"x":440,"y":95},{"x":440,"y":145},{"x":380,"y":145}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Left Chassis CNG Valve", "actionShort": "Turn left underbody CNG valve clockwise", "accessZone": "left", "position": {"x":560,"y":145}, "waitSeconds": 10 },
+      { "id": "s2", "priority": 2, "label": "Right Chassis CNG Valve", "actionShort": "Close right underbody CNG valve clockwise", "accessZone": "right", "position": {"x":560,"y":355}, "waitSeconds": 10 },
+      { "id": "s3", "priority": 3, "label": "Cab Ignition Cutoff", "actionShort": "Turn off ignition & disconnect chassis battery", "accessZone": "front", "position": {"x":150,"y":300}, "waitSeconds": 15 }
+    ],
+    "cutLines": [
+      { "id": "l_a", "pillarName": "Left Cab A-Pillar", "start": {"x":170,"y":72}, "end": {"x":200,"y":98}, "steelGrade": "mild", "accessZone": "left", "nearbyHazards": [] },
+      { "id": "l_b", "pillarName": "Left Cab Rear Pillar", "start": {"x":320,"y":72}, "end": {"x":345,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["lv_batt"] },
+      { "id": "r_a", "pillarName": "Right Cab A-Pillar", "start": {"x":170,"y":428}, "end": {"x":200,"y":402}, "steelGrade": "mild", "accessZone": "right", "nearbyHazards": [] },
+      { "id": "r_b", "pillarName": "Right Cab Rear Pillar", "start": {"x":320,"y":428}, "end": {"x":345,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": ["cng_line"] },
+      { "id": "roof_r", "pillarName": "Cab Roof Rear Hinge", "start": {"x":345,"y":100}, "end": {"x":345,"y":210}, "steelGrade": "mild", "accessZone": "roof", "nearbyHazards": ["cng_line"] }
+    ],
+    "maneuvers": [
+      { "id": "m_right", "name": "Right Cab Door Removal", "targetSeats": ["driver_rhd"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_a","r_b"], "spokenSummary": { "en": "Close chassis CNG valves. Cut right cab pillars.", "hi": "चेसिस CNG वाल्व बंद करें। दायां कैब पिलर काटें।", "ml": "ചേസിസ് CNG വാൽവ് അടയ്ക്കുക. വലത് ക്യാബ് പില്ലർ മുറിക്കുക." } },
+      { "id": "m_left", "name": "Left Cab Opposite Access", "targetSeats": ["front_pass","driver_rhd"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_a","l_b"], "spokenSummary": { "en": "Close left CNG valve. Cut left cab pillars.", "hi": "बायां CNG वाल्व बंद करें। बायां कैब पिलर काटें।", "ml": "ഇടത് CNG വാൽവ് അടയ്ക്കുക. ഇടത് ക്യാബ് പില്ലർ മുറിക്കുക." } },
+      { "id": "m_roof", "name": "Cab Roof Flap (Cargo Clear)", "targetSeats": ["driver_rhd","front_pass"], "requiredZonesClear": ["roof"], "blockedOnOrientations": ["inverted"], "cutSequence": ["l_a","r_a","roof_r"], "spokenSummary": { "en": "Isolate CNG. Fold cab roof; avoid rear chassis tanks.", "hi": "CNG बंद करें। कैब छत मोड़ें; पिछले टैंक से बचें।", "ml": "CNG ഓഫ് ചെയ്യുക. ക്യാബ് മേൽക്കൂര മടക്കുക." } }
+    ]
+  },
+  "BUS_ROOF_TANK": {
+    "fuelType": "CNG_FACTORY",
+    "prdVentDirection": "rear_up",
+    "hazards": [
+      { "id": "roof_bank", "type": "cng_tank", "label": "ROOF-MOUNTED TANK BANK (NO ROOF CUTS)", "isoColor": "#00B050", "points": [{"x":240,"y":120},{"x":790,"y":120},{"x":790,"y":380},{"x":240,"y":380}] },
+      { "id": "drop_line", "type": "cng_line", "label": "Rear Engine Feed Line", "isoColor": "#00B050", "points": [{"x":790,"y":210},{"x":910,"y":210},{"x":910,"y":290},{"x":790,"y":290}] },
+      { "id": "lv_batt", "type": "lv_battery", "label": "24V Dual Battery Bank", "isoColor": "#FFFF00", "points": [{"x":150,"y":90},{"x":215,"y":90},{"x":215,"y":150},{"x":150,"y":150}] }
+    ],
+    "shutoffs": [
+      { "id": "s1", "priority": 1, "label": "Rear Service Hatch Master Valve", "actionShort": "Open rear service hatch & close master valve/disconnect", "accessZone": "rear", "position": {"x":860,"y":145}, "waitSeconds": 15 },
+      { "id": "s2", "priority": 2, "label": "Left Skirt 24V Master Isolator", "actionShort": "Turn red 24V rotary isolator off in left bay", "accessZone": "left", "position": {"x":182,"y":100}, "waitSeconds": 20 },
+      { "id": "s3", "priority": 3, "label": "Driver Dash Emergency Kill Switch", "actionShort": "Press red emergency cutoff button by driver console", "accessZone": "front", "position": {"x":140,"y":350}, "waitSeconds": 20 }
+    ],
+    "cutLines": [
+      { "id": "l_f", "pillarName": "Left Front Door Post", "start": {"x":110,"y":72}, "end": {"x":145,"y":98}, "steelGrade": "high_strength", "accessZone": "left", "nearbyHazards": ["lv_batt"] },
+      { "id": "l_m", "pillarName": "Left Side Window Mullion", "start": {"x":460,"y":72}, "end": {"x":495,"y":98}, "steelGrade": "mild", "accessZone": "left", "nearbyHazards": ["roof_bank"] },
+      { "id": "r_f", "pillarName": "Right Driver Door Post", "start": {"x":110,"y":428}, "end": {"x":145,"y":402}, "steelGrade": "high_strength", "accessZone": "right", "nearbyHazards": [] },
+      { "id": "r_m", "pillarName": "Right Side Window Post", "start": {"x":460,"y":428}, "end": {"x":495,"y":402}, "steelGrade": "mild", "accessZone": "right", "nearbyHazards": ["roof_bank"] },
+      { "id": "f_win", "pillarName": "Front Windshield Opening", "start": {"x":75,"y":145}, "end": {"x":75,"y":355}, "steelGrade": "mild", "accessZone": "front", "nearbyHazards": [] }
+    ],
+    "maneuvers": [
+      { "id": "m_left", "name": "Left-Side Low Window/Door Access (No Roof Cut)", "targetSeats": ["front_pass","rear_left"], "requiredZonesClear": ["left"], "blockedOnOrientations": ["side_left","inverted"], "cutSequence": ["l_f","l_m"], "spokenSummary": { "en": "Roof tank hazard! Do NOT cut roof. Use left door.", "hi": "छत पर टैंक! छत न काटें। बाएं दरवाजे से निकालें।", "ml": "മേൽക്കൂരയിൽ ടാങ്ക്! മേൽക്കൂര മുറിക്കരുത്. ഇടത് വാതിൽ ഉപയോഗിക്കുക." } },
+      { "id": "m_right", "name": "Right-Side Window Access (No Roof Cut)", "targetSeats": ["driver_rhd","rear_right"], "requiredZonesClear": ["right"], "blockedOnOrientations": ["side_right","inverted"], "cutSequence": ["r_f","r_m"], "spokenSummary": { "en": "Roof tank hazard! Never cut roof. Cut right window post.", "hi": "छत पर खतरा! दाईं खिड़की पिलर काटें।", "ml": "മേൽക്കൂരയിൽ അപകടം! വലത് ജനൽ പില്ലർ മുറിക്കുക." } },
+      { "id": "m_front", "name": "Front Windshield Egress (No Roof Cut)", "targetSeats": ["driver_rhd","front_pass","rear_left","rear_right"], "requiredZonesClear": ["front"], "blockedOnOrientations": [], "cutSequence": ["f_win"], "spokenSummary": { "en": "Roof tank live! Evacuate via front windshield.", "hi": "छत टैंक चालू! विंडशील्ड से बाहर निकालें।", "ml": "മേൽക്കൂര ടാങ്ക് അപകടം! വിൻഡ്ഷീൽഡ് വഴി രക്ഷപ്പെടുത്തുക." } }
+    ]
+  }
+}

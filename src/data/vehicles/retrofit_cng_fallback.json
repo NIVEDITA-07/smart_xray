@@ -1,0 +1,177 @@
+{
+  "id": "retrofit_cng_fallback",
+  "name": "Aftermarket CNG / Unlisted Wreck",
+  "brand": "Conservative Fallback",
+  "fuelType": "RETROFIT_FALLBACK",
+  "yearRange": "Any",
+  "sourceNote": "HERO [ENGINEERING PROTOTYPE — PENDING OEM RESCUE SHEET]",
+  "qrCodes": ["SXR-RETROFIT", "UP-16-RETRO-99", "UNLISTED-WRECK"],
+  "prdVentDirection": "rear_up",
+  "hazards": [
+    {
+      "id": "retro_boot_cng",
+      "type": "cng_tank",
+      "label": "Unverified Rear Boot CNG Cylinder Zone",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 730, "y": 105 },
+        { "x": 925, "y": 105 },
+        { "x": 925, "y": 395 },
+        { "x": 730, "y": 395 }
+      ]
+    },
+    {
+      "id": "retro_underbody_line",
+      "type": "cng_line",
+      "label": "Unmapped Underbody CNG Line Corridor",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 230, "y": 215 },
+        { "x": 730, "y": 215 },
+        { "x": 730, "y": 285 },
+        { "x": 230, "y": 285 }
+      ]
+    },
+    {
+      "id": "retro_firewall_line",
+      "type": "cng_line",
+      "label": "Unverified Firewall Reducer & Copper Pipe",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 200, "y": 120 },
+        { "x": 260, "y": 120 },
+        { "x": 260, "y": 380 },
+        { "x": 200, "y": 380 }
+      ]
+    },
+    {
+      "id": "retro_petrol_zone",
+      "type": "petrol_tank",
+      "label": "Conservative Rear-Floor Fuel Zone",
+      "isoColor": "#8B0000",
+      "points": [
+        { "x": 580, "y": 165 },
+        { "x": 680, "y": 165 },
+        { "x": 680, "y": 335 },
+        { "x": 580, "y": 335 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "retro_front_12v",
+      "priority": 1,
+      "label": "Engine-Bay 12V Negative Disconnect",
+      "actionShort": "Disconnect 12V battery negative & check for aftermarket reducer",
+      "accessZone": "front",
+      "position": { "x": 140, "y": 145 },
+      "waitSeconds": 30
+    },
+    {
+      "id": "retro_boot_valve",
+      "priority": 2,
+      "label": "Boot Cylinder Manual Valve",
+      "actionShort": "Locate boot cylinder valve and turn clockwise to close",
+      "accessZone": "rear",
+      "position": { "x": 760, "y": 250 },
+      "waitSeconds": 15
+    },
+    {
+      "id": "retro_right_ignition",
+      "priority": 3,
+      "label": "Driver-Side Ignition Key / Fuse Off",
+      "actionShort": "Turn off ignition & pull main cabin fuse",
+      "accessZone": "right",
+      "position": { "x": 325, "y": 395 },
+      "waitSeconds": 15
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "retro_l_a",
+      "pillarName": "Left Upper A-Pillar",
+      "start": { "x": 285, "y": 72 },
+      "end": { "x": 315, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["retro_firewall_line"]
+    },
+    {
+      "id": "retro_l_b",
+      "pillarName": "Left Upper B-Pillar",
+      "start": { "x": 490, "y": 72 },
+      "end": { "x": 510, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": []
+    },
+    {
+      "id": "retro_r_a",
+      "pillarName": "Right Upper A-Pillar",
+      "start": { "x": 285, "y": 428 },
+      "end": { "x": 315, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["retro_firewall_line"]
+    },
+    {
+      "id": "retro_r_b",
+      "pillarName": "Right Upper B-Pillar",
+      "start": { "x": 490, "y": 428 },
+      "end": { "x": 510, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": []
+    },
+    {
+      "id": "retro_roof_rear",
+      "pillarName": "Upper Roof Rear Hinge",
+      "start": { "x": 705, "y": 100 },
+      "end": { "x": 705, "y": 195 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["retro_boot_cng", "retro_underbody_line"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "retro_roof_flap",
+      "name": "Conservative Upper Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["retro_l_a", "retro_r_a", "retro_roof_rear"],
+      "spokenSummary": {
+        "en": "Retrofit CNG risk. Peel trim first, cut upper A-pillars and roof.",
+        "hi": "लोकल CNG खतरा। पहले ट्रिम हटाएं, फिर ऊपरी A-पिलर और छत काटें।",
+        "ml": "ലോക്കൽ CNG അപകടം. ട്രിം നീക്കിയ ശേഷം മുകളിലെ A-പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "retro_right_upper",
+      "name": "Right Upper-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["retro_r_a", "retro_r_b"],
+      "spokenSummary": {
+        "en": "Avoid floor and firewall. Peel and cut right upper pillars.",
+        "hi": "फर्श और फायरवॉल से बचें। दायां ऊपरी पिलर काटें।",
+        "ml": "ഫ്ലോർ ഒഴിവാക്കുക. വലത് മുകളിലെ പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "retro_left_upper",
+      "name": "Left Upper-Pillar Tunnel",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["retro_l_a", "retro_l_b"],
+      "spokenSummary": {
+        "en": "Avoid floor and boot. Peel and cut left upper pillars.",
+        "hi": "फर्श और बूट से बचें। बायां ऊपरी पिलर काटें।",
+        "ml": "ഫ്ലോറും ബൂട്ടും ഒഴിവാക്കുക. ഇടത് മുകളിലെ പില്ലറുകൾ മുറിക്കുക."
+      }
+    }
+  ]
+}

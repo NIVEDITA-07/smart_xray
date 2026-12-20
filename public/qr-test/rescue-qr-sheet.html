@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart X-Ray — Printable Offline Rescue QR Sheet</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 24px;
+    }
+    .header {
+      max-width: 960px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .header p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .print-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .print-btn:hover { background: #1e293b; }
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .qr-box {
+      width: 184px;
+      height: 184px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; }
+    .meta { flex: 1; min-width: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .badge-ev { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+    .badge-cng { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .badge-boron { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
+    .badge-retro { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .meta h2 { font-size: 16px; font-weight: 700; line-height: 1.25; }
+    .meta .brand { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .plate {
+      margin-top: 10px;
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .qr-id {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .note {
+      max-width: 960px;
+      margin: 18px auto 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 10mm; }
+      .print-btn { display: none; }
+      .card { border-color: #94a3b8; }
+      @page { size: A4 portrait; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>Smart X-Ray — Offline Rescue QR Test Sheet</h1>
+      <p>ISO 17840-1 • 100% self-contained inline SVG QR codes (zero internet required). Print on A4 or display on a second phone.</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print A4 Sheet</button>
+  </div>
+
+  <div class="grid" id="qr-grid"></div>
+
+  <p class="note">Encodes exact plain-text plate strings from <code>DEMO_PLATE_MAP</code> (QR Version 1-L, Byte Mode, 4-module quiet zone). Tip: use Google Lens, a QR scanner app, or Smart X-Ray's in-app scanner (some native cameras only pop up banners for URLs).</p>
+
+  <script>
+    // Self-contained QR Code Version 1-L (21x21, 19 data + 7 EC bytes, Byte mode)
+    const GF_EXP = new Uint8Array(512);
+    const GF_LOG = new Uint8Array(256);
+    (function initGF() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+    })();
+
+    function gfMul(a, b) {
+      return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+    }
+
+    function rsGenPoly(degree) {
+      let p = [1];
+      for (let i = 0; i < degree; i++) {
+        const next = new Array(p.length + 1).fill(0);
+        const factor = GF_EXP[i];
+        for (let j = 0; j < p.length; j++) {
+          next[j] ^= p[j];
+          next[j + 1] ^= gfMul(p[j], factor);
+        }
+        p = next;
+      }
+      return p;
+    }
+
+    function rsEncode(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(data.length + ecLen);
+      res.set(data, 0);
+      for (let i = 0; i < data.length; i++) {
+        const coef = res[i];
+        if (coef !== 0) {
+          for (let j = 0; j < gen.length; j++) {
+            res[i + j] ^= gfMul(gen[j], coef);
+          }
+        }
+      }
+      return Array.from(res.slice(data.length));
+    }
+
+    function encodeV1LBytes(text) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      if (bytes.length > 17) throw new Error('Payload too long for QR V1-L: ' + text);
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+      pushBits(0b0100, 4); // Byte mode
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      const maxBits = 19 * 8;
+      pushBits(0, Math.min(4, maxBits - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        data.push(v);
+      }
+      const pads = [0xec, 0x11];
+      let pi = 0;
+      while (data.length < 19) data.push(pads[pi++ % 2]);
+      const ec = rsEncode(data, 7);
+      return data.concat(ec);
+    }
+
+    function buildQRMatrixV1L(text) {
+      const size = 21;
+      const mat = Array.from({ length: size }, () => new Array(size).fill(null));
+      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
+
+      const setFinder = (r, c) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const dark = inOuter && (
+              dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+              (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+            );
+            mat[nr][nc] = dark ? 1 : 0;
+            reserved[nr][nc] = true;
+          }
+        }
+      };
+
+      setFinder(0, 0);
+      setFinder(0, size - 7);
+      setFinder(size - 7, 0);
+
+      // Timing patterns
+      for (let i = 8; i < size - 8; i++) {
+        mat[6][i] = i % 2 === 0 ? 1 : 0; reserved[6][i] = true;
+        mat[i][6] = i % 2 === 0 ? 1 : 0; reserved[i][6] = true;
+      }
+
+      // Dark module
+      mat[4 * 1 + 9][8] = 1; reserved[13][8] = true;
+
+      // Reserve format info
+      for (let i = 0; i < 9; i++) {
+        if (i !== 6) { reserved[8][i] = true; reserved[i][8] = true; }
+      }
+      for (let i = size - 8; i < size; i++) reserved[8][i] = true;
+      for (let i = size - 7; i < size; i++) reserved[i][8] = true;
+
+      // Place data bits (zig-zag upward/downward)
+      const codewords = encodeV1LBytes(text);
+      const dataBits = [];
+      for (const cw of codewords) {
+        for (let i = 7; i >= 0; i--) dataBits.push((cw >> i) & 1);
+      }
+
+      let bi = 0;
+      let up = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const row = up ? size - 1 - step : step;
+          for (let d = 0; d < 2; d++) {
+            const c = col - d;
+            if (!reserved[row][c]) {
+              const bit = bi < dataBits.length ? dataBits[bi++] : 0;
+              // Apply mask 0: (row + c) % 2 === 0
+              mat[row][c] = ((row + c) % 2 === 0) ? (bit ^ 1) : bit;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      // Format info for EC Level L (01) + Mask 0 (000) -> 01000 masked with BCH = 0x77c4 (111011111000100)
+      const fmt = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+      const coords1 = [
+        [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
+        [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
+      ];
+      const coords2 = [
+        [20,8],[19,8],[18,8],[17,8],[16,8],[15,8],[14,8],
+        [8,13],[8,14],[8,15],[8,16],[8,17],[8,18],[8,19],[8,20]
+      ];
+      for (let i = 0; i < 15; i++) {
+        mat[coords1[i][0]][coords1[i][1]] = fmt[i];
+        mat[coords2[i][0]][coords2[i][1]] = fmt[i];
+      }
+      return mat;
+    }
+
+    function renderQrSvg(text) {
+      const mat = buildQRMatrixV1L(text);
+      const q = 4; // ISO/IEC 18004 required 4-module quiet zone
+      const total = mat.length + q * 2;
+      let d = '';
+      for (let r = 0; r < mat.length; r++) {
+        for (let c = 0; c < mat.length; c++) {
+          if (mat[r][c] === 1) {
+            d += `M${c + q},${r + q}h1v1h-1z`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code for ${text}"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${d}" fill="#000000"/></svg>`;
+    }
+
+    const CARDS = [
+      { name: 'Tata Nexon EV', brand: 'Tata Motors', fuel: 'EV • 320-400V HV', badge: 'badge-ev', plate: 'KL-07-EV-2026', qrId: 'SXR-NEXON-EV' },
+      { name: 'Maruti Suzuki WagonR S-CNG', brand: 'Maruti Suzuki', fuel: 'CNG FACTORY • 200 BAR', badge: 'badge-cng', plate: 'MH-12-CNG-4410', qrId: 'SXR-WAGONR-CNG' },
+      { name: 'Tata Punch iCNG', brand: 'Tata Motors', fuel: 'CNG TWIN • UNDER-FLOOR', badge: 'badge-cng', plate: 'TN-09-ICNG-88', qrId: 'SXR-PUNCH-ICNG' },
+      { name: 'MG ZS EV (ISO 17840)', brand: 'MG Motor', fuel: 'EV • 403.2V PACK', badge: 'badge-ev', plate: 'KA-01-MG-4032', qrId: 'SXR-MG-ZS' },
+      { name: 'Mahindra XUV700', brand: 'Mahindra', fuel: 'PETROL • BORON SUV', badge: 'badge-boron', plate: 'DL-04-XUV-700', qrId: 'SXR-XUV700' },
+      { name: 'Maruti Suzuki Ertiga S-CNG', brand: 'Maruti Suzuki', fuel: 'CNG CAB • YELLOW-BOARD', badge: 'badge-cng', plate: 'MH-04-CNG-9012', qrId: 'SXR-ERTIGA-CNG' },
+      { name: 'Tata Ace CNG (Mini-Truck)', brand: 'Tata Motors', fuel: 'CNG LCV • UNDERBODY', badge: 'badge-cng', plate: 'GJ-05-CNG-4401', qrId: 'SXR-ACE-CNG' },
+      { name: 'Highway Roof-Tank CNG Bus', brand: 'Commercial Transit', fuel: 'ROOF CNG • NO ROOF CUT', badge: 'badge-retro', plate: 'DL-1P-CNG-7788', qrId: 'SXR-CNG-BUS' },
+      { name: 'Aftermarket CNG / Unlisted', brand: 'Conservative Fallback', fuel: 'RETROFIT FALLBACK', badge: 'badge-retro', plate: 'UP-16-RETRO-99', qrId: 'SXR-RETROFIT' },
+    ];
+
+    document.getElementById('qr-grid').innerHTML = CARDS.map(c => `
+      <div class="card">
+        <div class="qr-box">${renderQrSvg(c.plate)}</div>
+        <div class="meta">
+          <span class="badge ${c.badge}">${c.fuel}</span>
+          <h2>${c.name}</h2>
+          <div class="brand">${c.brand}</div>
+          <div class="plate">${c.plate}</div>
+          <div class="qr-id">Rescue ID: ${c.qrId}</div>
+        </div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

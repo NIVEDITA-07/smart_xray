@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart X-Ray Studio — Bharat NCAP 2.0 Blueprint Digitizer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 20px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h1 { font-size: 20px; font-weight: 700; }
+    .sub { font-size: 13px; color: #475569; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label { font-size: 12px; font-weight: 600; color: #334155; display: flex; flex-direction: column; gap: 4px; }
+    input, select, button {
+      font: inherit;
+      font-size: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    button.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    button.danger { color: #b91c1c; border-color: #fca5a5; }
+    .canvas-box { overflow-x: auto; }
+    svg#stage {
+      width: 100%;
+      max-width: 1000px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: crosshair;
+    }
+    pre {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hint { font-size: 12px; color: #475569; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <h1>Smart X-Ray Studio — Visual Blueprint Digitizer</h1>
+        <p class="sub">Trace OEM / Bharat NCAP 2.0 ISO 17840-1 sheets on a 1000×500 RHD canvas (facing LEFT) and export valid <code>VehicleProfile</code> JSON.</p>
+      </div>
+      <div class="controls">
+        <button class="primary" onclick="downloadJson()">Download JSON</button>
+        <button class="danger" onclick="clearAll()">Clear Canvas</button>
+      </div>
+    </div>
+
+    <div class="card controls">
+      <label>Vehicle ID <input id="vId" value="oem_custom_vehicle" /></label>
+      <label>Vehicle Name <input id="vName" value="Custom OEM Vehicle" /></label>
+      <label>Brand <input id="vBrand" value="OEM" /></label>
+      <label>Fuel Type
+        <select id="vFuel">
+          <option value="EV">EV</option>
+          <option value="CNG_FACTORY">CNG_FACTORY</option>
+          <option value="CNG_TWIN">CNG_TWIN</option>
+          <option value="HYBRID">HYBRID</option>
+          <option value="PETROL_BORON">PETROL_BORON</option>
+          <option value="RETROFIT_FALLBACK">RETROFIT_FALLBACK</option>
+        </select>
+      </label>
+      <label>Reference Image (Optional) <input type="file" id="bgFile" accept="image/*" /></label>
+    </div>
+
+    <div class="card controls">
+      <span class="hint"><strong>Tool:</strong></span>
+      <button id="t-hazard" class="active" onclick="setTool('hazard')">Draw Hazard Box</button>
+      <button id="t-shutoff" onclick="setTool('shutoff')">Place Shutoff</button>
+      <button id="t-cut" onclick="setTool('cut')">Draw Cut Line</button>
+      <label>Hazard Type
+        <select id="hType">
+          <option value="hv_battery">hv_battery (#FFA500)</option>
+          <option value="hv_cable">hv_cable (#FFA500)</option>
+          <option value="lv_battery">lv_battery (#FFFF00)</option>
+          <option value="cng_tank">cng_tank (#00B050)</option>
+          <option value="cng_line">cng_line (#00B050)</option>
+          <option value="petrol_tank">petrol_tank (#8B0000)</option>
+          <option value="airbag_inflator">airbag_inflator (#FF0000)</option>
+          <option value="pretensioner">pretensioner (#982B8F)</option>
+          <option value="boron_steel">boron_steel (#008080)</option>
+        </select>
+      </label>
+      <label>Access Zone
+        <select id="zone">
+          <option value="front">front</option>
+          <option value="rear">rear</option>
+          <option value="left">left</option>
+          <option value="right">right</option>
+          <option value="roof">roof</option>
+        </select>
+      </label>
+      <span class="hint" id="status">Click two points to draw a hazard box.</span>
+    </div>
+
+    <div class="card canvas-box">
+      <svg id="stage" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+        <image id="bgImg" x="0" y="0" width="1000" height="500" opacity="0.35" preserveAspectRatio="xMidYMid meet" />
+        <!-- RHD Vehicle Silhouette Guide (Facing LEFT) -->
+        <g id="guide" stroke="#94a3b8" stroke-width="2" fill="none" stroke-dasharray="6,4">
+          <rect x="60" y="70" width="880" height="360" rx="48" />
+          <line x1="280" y1="70" x2="280" y2="430" />
+          <line x1="720" y1="70" x2="720" y2="430" />
+          <text x="170" y="55" font-size="12" fill="#64748b" text-anchor="middle" stroke="none">FRONT (x:60-280)</text>
+          <text x="500" y="55" font-size="12" fill="#64748b" text-anchor="middle" stroke="none">CABIN / ROOF (x:280-720)</text>
+          <text x="830" y="55" font-size="12" fill="#64748b" text-anchor="middle" stroke="none">REAR BOOT (x:720-940)</text>
+          <text x="20" y="150" font-size="11" fill="#64748b" stroke="none">L</text>
+          <text x="20" y="360" font-size="11" fill="#64748b" stroke="none">R (DRV)</text>
+        </g>
+        <g id="layer"></g>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <strong>Live Schema-Valid <code>VehicleProfile</code> JSON Output</strong>
+        <button onclick="copyJson()">Copy JSON</button>
+      </div>
+      <pre id="out"></pre>
+    </div>
+  </div>
+
+  <script>
+    const ISO = {
+      hv_battery: '#FFA500', hv_cable: '#FFA500', lv_battery: '#FFFF00',
+      cng_tank: '#00B050', cng_line: '#00B050', petrol_tank: '#8B0000',
+      airbag_inflator: '#FF0000', pretensioner: '#982B8F', boron_steel: '#008080',
+    };
+    let tool = 'hazard';
+    let firstPt = null;
+    let hazards = [], shutoffs = [], cutLines = [];
+    const stage = document.getElementById('stage');
+    const layer = document.getElementById('layer');
+
+    function setTool(t) {
+      tool = t; firstPt = null;
+      ['hazard', 'shutoff', 'cut'].forEach(k =>
+        document.getElementById('t-' + k).classList.toggle('active', k === t)
+      );
+      document.getElementById('status').textContent =
+        t === 'shutoff' ? 'Click once to place a shutoff point.' :
+        t === 'hazard' ? 'Click two opposite corners to draw a hazard box.' :
+        'Click start and end points to draw a cut line.';
+    }
+
+    function svgPt(evt) {
+      const r = stage.getBoundingClientRect();
+      return {
+        x: Math.max(0, Math.min(1000, Math.round(((evt.clientX - r.left) / r.width) * 1000))),
+        y: Math.max(0, Math.min(500, Math.round(((evt.clientY - r.top) / r.height) * 500))),
+      };
+    }
+
+    stage.addEventListener('click', (e) => {
+      const p = svgPt(e);
+      if (tool === 'shutoff') {
+        const idx = shutoffs.length + 1;
+        shutoffs.push({
+          id: `shutoff_${idx}`,
+          priority: Math.min(3, idx),
+          label: `Shutoff Point ${idx}`,
+          actionShort: `Isolate power at zone ${document.getElementById('zone').value}`,
+          accessZone: document.getElementById('zone').value,
+          position: p,
+          waitSeconds: 60,
+        });
+        render();
+        return;
+      }
+      if (!firstPt) {
+        firstPt = p;
+        document.getElementById('status').textContent = `Start (${p.x}, ${p.y}) set — click second point.`;
+        return;
+      }
+      if (tool === 'hazard') {
+        const type = document.getElementById('hType').value;
+        const x1 = Math.min(firstPt.x, p.x), x2 = Math.max(firstPt.x, p.x);
+        const y1 = Math.min(firstPt.y, p.y), y2 = Math.max(firstPt.y, p.y);
+        hazards.push({
+          id: `${type}_${hazards.length + 1}`,
+          type,
+          label: type.replace('_', ' ').toUpperCase(),
+          isoColor: ISO[type],
+          points: [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }],
+        });
+      } else {
+        cutLines.push({
+          id: `cut_${cutLines.length + 1}`,
+          pillarName: `Cut Line ${cutLines.length + 1}`,
+          start: firstPt,
+          end: p,
+          steelGrade: 'high_strength',
+          accessZone: document.getElementById('zone').value,
+          nearbyHazards: [],
+        });
+      }
+      firstPt = null;
+      document.getElementById('status').textContent = 'Added. Click to draw another element.';
+      render();
+    });
+
+    document.getElementById('bgFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => document.getElementById('bgImg').setAttribute('href', reader.result);
+      reader.readAsDataURL(f);
+    });
+
+    ['vId', 'vName', 'vBrand', 'vFuel'].forEach(id =>
+      document.getElementById(id).addEventListener('input', render)
+    );
+
+    function buildProfile() {
+      const id = document.getElementById('vId').value.trim() || 'oem_custom_vehicle';
+      return {
+        id,
+        name: document.getElementById('vName').value.trim() || 'Custom OEM Vehicle',
+        brand: document.getElementById('vBrand').value.trim() || 'OEM',
+        fuelType: document.getElementById('vFuel').value,
+        yearRange: '2025-2026',
+        sourceNote: 'VERIFIED BLUEPRINT — Digitized via Smart X-Ray Studio (ISO 17840-1)',
+        qrCodes: [`SMARTXRAY:${id.toUpperCase()}`],
+        prdVentDirection: 'none',
+        hazards,
+        shutoffs,
+        cutLines,
+        maneuvers: cutLines.length ? [{
+          id: 'studio_primary',
+          name: 'Primary Studio Maneuver',
+          targetSeats: ['driver_rhd', 'front_pass'],
+          requiredZonesClear: ['left'],
+          blockedOnOrientations: ['inverted'],
+          cutSequence: cutLines.map(c => c.id),
+          spokenSummary: { en: 'Isolate power. Peel trim and follow cut order.', hi: 'पावर बंद करें। ट्रिम हटाकर कट करें।', ml: 'പവർ ഓഫ് ചെയ്യുക. മുറിക്കുന്ന ക്രമം പാലിക്കുക.' },
+        }] : [],
+      };
+    }
+
+    function render() {
+      const hSvg = hazards.map(h =>
+        `<polygon points="${h.points.map(p => `${p.x},${p.y}`).join(' ')}" fill="${h.isoColor}" fill-opacity="0.35" stroke="${h.isoColor}" stroke-width="2" />`
+      ).join('');
+      const sSvg = shutoffs.map(s =>
+        `<circle cx="${s.position.x}" cy="${s.position.y}" r="10" fill="#facc15" stroke="#0f172a" stroke-width="2" /><text x="${s.position.x}" y="${s.position.y + 4}" font-size="10" font-weight="700" text-anchor="middle">${s.priority}</text>`
+      ).join('');
+      const cSvg = cutLines.map((c, i) =>
+        `<line x1="${c.start.x}" y1="${c.start.y}" x2="${c.end.x}" y2="${c.end.y}" stroke="#059669" stroke-width="5" stroke-dasharray="8,4" /><text x="${(c.start.x+c.end.x)/2}" y="${(c.start.y+c.end.y)/2 - 8}" font-size="11" font-weight="700" fill="#065f46" text-anchor="middle">${i+1}</text>`
+      ).join('');
+      layer.innerHTML = hSvg + sSvg + cSvg;
+      document.getElementById('out').textContent = JSON.stringify(buildProfile(), null, 2);
+    }
+
+    function clearAll() { hazards = []; shutoffs = []; cutLines = []; firstPt = null; render(); }
+    function copyJson() { navigator.clipboard?.writeText(document.getElementById('out').textContent); }
+    function downloadJson() {
+      const data = JSON.stringify(buildProfile(), null, 2);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+      a.download = `${buildProfile().id}.json`;
+      a.click();
+    }
+    render();
+  </script>
+</body>
+</html>

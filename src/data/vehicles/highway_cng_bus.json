@@ -1,0 +1,165 @@
+{
+  "id": "highway_cng_bus",
+  "name": "Highway Roof-Tank CNG Bus",
+  "brand": "Commercial Transit",
+  "fuelType": "CNG_FACTORY",
+  "yearRange": "2016-2026",
+  "sourceNote": "HERO [ENGINEERING PROTOTYPE — PENDING OEM RESCUE SHEET]",
+  "qrCodes": ["SXR-CNG-BUS", "DL-1P-CNG-7788", "CNG-BUS"],
+  "prdVentDirection": "rear_up",
+  "hazards": [
+    {
+      "id": "bus_roof_cng_bank",
+      "type": "cng_tank",
+      "label": "ROOF-MOUNTED CNG CYLINDER BANK (DO NOT CUT ROOF)",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 240, "y": 120 },
+        { "x": 790, "y": 120 },
+        { "x": 790, "y": 380 },
+        { "x": 240, "y": 380 }
+      ]
+    },
+    {
+      "id": "bus_cng_drop_line",
+      "type": "cng_line",
+      "label": "Rear Engine-Bay High-Pressure CNG Drop Line",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 790, "y": 210 },
+        { "x": 910, "y": 210 },
+        { "x": 910, "y": 290 },
+        { "x": 790, "y": 290 }
+      ]
+    },
+    {
+      "id": "bus_lv_battery",
+      "type": "lv_battery",
+      "label": "24V Dual Battery Bank (Left Skirt)",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 150, "y": 90 },
+        { "x": 215, "y": 90 },
+        { "x": 215, "y": 150 },
+        { "x": 150, "y": 150 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "bus_rear_cng_shutoff",
+      "priority": 1,
+      "label": "Rear Service Hatch Master CNG Valve",
+      "actionShort": "Open rear-left service hatch & close master CNG valve",
+      "accessZone": "rear",
+      "position": { "x": 860, "y": 145 },
+      "waitSeconds": 15
+    },
+    {
+      "id": "bus_left_battery_iso",
+      "priority": 2,
+      "label": "Left Skirt 24V Master Isolator Switch",
+      "actionShort": "Turn red 24V rotary isolator off in left front bay",
+      "accessZone": "left",
+      "position": { "x": 182, "y": 100 },
+      "waitSeconds": 20
+    },
+    {
+      "id": "bus_driver_dash_iso",
+      "priority": 3,
+      "label": "Driver Dash Emergency Kill Switch",
+      "actionShort": "Press red emergency cutoff button by driver console",
+      "accessZone": "front",
+      "position": { "x": 140, "y": 350 },
+      "waitSeconds": 20
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "bus_l_front",
+      "pillarName": "Left Front Door Post",
+      "start": { "x": 110, "y": 72 },
+      "end": { "x": 145, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["bus_lv_battery"]
+    },
+    {
+      "id": "bus_l_mid",
+      "pillarName": "Left Side Window Mullion (Below Roof)",
+      "start": { "x": 460, "y": 72 },
+      "end": { "x": 495, "y": 98 },
+      "steelGrade": "mild",
+      "accessZone": "left",
+      "nearbyHazards": ["bus_roof_cng_bank"]
+    },
+    {
+      "id": "bus_r_front",
+      "pillarName": "Right Driver Door Post",
+      "start": { "x": 110, "y": 428 },
+      "end": { "x": 145, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": []
+    },
+    {
+      "id": "bus_r_mid",
+      "pillarName": "Right Side Emergency Window Post",
+      "start": { "x": 460, "y": 428 },
+      "end": { "x": 495, "y": 402 },
+      "steelGrade": "mild",
+      "accessZone": "right",
+      "nearbyHazards": ["bus_roof_cng_bank"]
+    },
+    {
+      "id": "bus_front_windshield",
+      "pillarName": "Front Windshield Upper Corner (Lower Zone)",
+      "start": { "x": 75, "y": 145 },
+      "end": { "x": 75, "y": 355 },
+      "steelGrade": "mild",
+      "accessZone": "front",
+      "nearbyHazards": []
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "bus_left_side_egress",
+      "name": "Left-Side Low Window/Door Access (No Roof Cut)",
+      "targetSeats": ["front_pass", "rear_left"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["bus_l_front", "bus_l_mid"],
+      "spokenSummary": {
+        "en": "Roof CNG tanks! Do NOT cut roof. Use left door and window.",
+        "hi": "छत पर CNG टैंक! छत न काटें। बाएं दरवाजे से निकालें।",
+        "ml": "മേൽക്കൂരയിൽ CNG ടാങ്ക്! മേൽക്കൂര മുറിക്കരുത്. ഇടത് വാതിൽ ഉപയോഗിക്കുക."
+      }
+    },
+    {
+      "id": "bus_right_side_egress",
+      "name": "Right-Side Emergency Window Access (No Roof Cut)",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["bus_r_front", "bus_r_mid"],
+      "spokenSummary": {
+        "en": "Roof CNG hazard! Never cut roof. Cut right side window posts.",
+        "hi": "छत पर CNG खतरा! छत न काटें। दाईं खिड़की पिलर काटें।",
+        "ml": "മേൽക്കൂരയിൽ CNG അപകടം! വലത് വശത്തെ ജനൽ പില്ലർ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "bus_front_windshield_exit",
+      "name": "Front Windshield Egress (No Roof Cut)",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["front"],
+      "blockedOnOrientations": [],
+      "cutSequence": ["bus_front_windshield"],
+      "spokenSummary": {
+        "en": "Roof CNG tanks live! Evacuate through front windshield opening.",
+        "hi": "छत पर CNG टैंक चालू! आगे की विंडशील्ड से बाहर निकालें।",
+        "ml": "മേൽക്കൂരയിൽ CNG ടാങ്ക്! മുൻവശത്തെ വിൻഡ്ഷീൽഡ് വഴി രക്ഷപ്പെടുത്തുക."
+      }
+    }
+  ]
+}
