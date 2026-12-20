@@ -1,10 +1,13 @@
 import { Droplets, Flame, Volume2, X } from 'lucide-react';
 import type { FireProtocolOutput, VehicleProfile } from '../types/schema';
+import type { SupportedLang } from '../audio/voiceCommander';
+import { TRANSLATIONS } from '../audio/i18n';
 
 interface FireBlastOverlayProps {
   vehicle: VehicleProfile;
   fireProtocol: FireProtocolOutput;
   isSpeaking: boolean;
+  lang?: SupportedLang;
   onDismiss: () => void;
   onRepeatAlert: () => void;
 }
@@ -278,22 +281,39 @@ export function FireBlastOverlay({
   vehicle,
   fireProtocol,
   isSpeaking,
+  lang = 'en',
   onDismiss,
   onRepeatAlert,
 }: FireBlastOverlayProps) {
   if (!fireProtocol.active) return null;
 
+  const t = TRANSLATIONS[lang];
   const isNoWater = fireProtocol.waterRule === 'DO_NOT_SPRAY_WATER';
   const isLargeWater = fireProtocol.waterRule === 'USE_LARGE_WATER';
   const isEvCngCoHazard =
     isNoWater && (vehicle.fuelType === 'EV' || vehicle.fuelType === 'HYBRID');
   const bgColor = isNoWater ? '#DC2626' : isLargeWater ? '#0284C7' : '#D97706';
 
-  const badgeText = isNoWater
-    ? `EVACUATE ${fireProtocol.evacuationMeters} METERS`
+  const localizedHeadline = isNoWater
+    ? t.cngHeadline
     : isLargeWater
-      ? `${fireProtocol.evacuationMeters}M UPWIND SMOKE ZONE`
-      : `${fireProtocol.evacuationMeters}M STANDARD PERIMETER`;
+      ? t.evHeadline
+      : t.petrolHeadline;
+
+  const localizedBullets =
+    lang === 'en'
+      ? fireProtocol.bullets
+      : isNoWater
+        ? t.cngBullets
+        : isLargeWater
+          ? t.evBullets
+          : t.petrolBullets;
+
+  const badgeText = isNoWater
+    ? `${t.evacuateMeters} ${fireProtocol.evacuationMeters} M`
+    : isLargeWater
+      ? `${fireProtocol.evacuationMeters}M ${t.upwindSmokeZone}`
+      : `${fireProtocol.evacuationMeters}M ${t.standardPerimeter}`;
 
   return (
     <div
@@ -307,7 +327,7 @@ export function FireBlastOverlay({
       <header className="shrink-0 pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex min-h-16 w-full max-w-xl items-center justify-between gap-2 px-4 py-2">
           <div className="text-[11px] font-extrabold leading-tight tracking-wider">
-            OPPOSITE-WATER HAZARD
+            {t.oppositeWaterHazard}
             <div className="text-sm font-extrabold">{vehicle.name}</div>
           </div>
           <button
@@ -317,7 +337,7 @@ export function FireBlastOverlay({
             style={{ color: bgColor }}
           >
             <X className="h-4 w-4" />
-            EXIT FIRE MODE
+            {t.exitFireMode}
           </button>
         </div>
       </header>
@@ -334,7 +354,7 @@ export function FireBlastOverlay({
               )}
             </span>
             <h2 className="text-[26px] font-extrabold leading-[1.08] tracking-tight sm:text-[30px]">
-              {fireProtocol.headline}
+              {localizedHeadline}
             </h2>
           </div>
 
@@ -363,7 +383,7 @@ export function FireBlastOverlay({
           </div>
 
           {/* Numbered Doctrine Bullets */}
-          {fireProtocol.bullets.map((b, i) => (
+          {localizedBullets.map((b, i) => (
             <div
               key={i}
               className="flex min-h-14 items-center gap-3 rounded-xl bg-white/15 px-3.5 py-2.5 ring-1 ring-white/30"
@@ -391,7 +411,7 @@ export function FireBlastOverlay({
             <span className={isSpeaking ? 'sx-pulse' : ''}>
               <Volume2 className="h-5 w-5" />
             </span>
-            REPEAT EMERGENCY VOICE ALERT
+            {t.repeatEmergencyAlert}
           </button>
         </div>
       </div>

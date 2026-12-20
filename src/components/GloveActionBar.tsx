@@ -1,7 +1,7 @@
 import { AlertTriangle, Flame, RefreshCw, Volume2 } from 'lucide-react';
 import type { Orientation } from '../types/schema';
 import type { SupportedLang } from '../audio/voiceCommander';
-import { UI_LABELS } from '../audio/tamilScripts';
+import { TRANSLATIONS } from '../audio/i18n';
 
 interface GloveActionBarProps {
   orientation: Orientation;
@@ -27,6 +27,7 @@ export function GloveActionBar({
   onRepeatVoice,
 }: GloveActionBarProps) {
   const isFlipped = orientation !== 'upright';
+  const t = TRANSLATIONS[lang];
 
   return (
     <nav
@@ -38,28 +39,28 @@ export function GloveActionBar({
           type="button"
           onClick={onCycleOrientation}
           aria-pressed={isFlipped}
-          className="flex h-16 items-center justify-center gap-2 rounded-xl border-2 px-2 text-sm font-extrabold transition-colors active:bg-slate-100"
+          className="flex h-16 items-center justify-center gap-2 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors active:bg-slate-100 sm:text-sm"
           style={{
             borderColor: isFlipped ? '#0F172A' : '#E2E8F0',
             backgroundColor: isFlipped ? '#F1F5F9' : '#FFFFFF',
           }}
         >
           <RefreshCw className="h-5 w-5 shrink-0" />
-          <span className="truncate">CAR FLIPPED</span>
+          <span className="truncate">{t.carFlipped}</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleLocalCng}
           aria-pressed={localCngRetrofitToggle}
-          className="flex h-16 items-center justify-center gap-2 rounded-xl border-2 px-2 text-sm font-extrabold transition-colors active:bg-amber-50"
+          className="flex h-16 items-center justify-center gap-2 rounded-xl border-2 px-2 text-xs font-extrabold transition-colors active:bg-amber-50 sm:text-sm"
           style={{
             borderColor: localCngRetrofitToggle ? '#F59E0B' : '#E2E8F0',
             backgroundColor: localCngRetrofitToggle ? '#FEF3C7' : '#FFFFFF',
           }}
         >
           <AlertTriangle className="h-5 w-5 shrink-0 text-[#B45309]" />
-          <span className="truncate">LOCAL CNG</span>
+          <span className="truncate">{t.localCngShort}</span>
         </button>
 
         <button
@@ -69,18 +70,18 @@ export function GloveActionBar({
           className="flex min-h-[64px] items-center justify-center gap-1.5 rounded-xl bg-[#DC2626] px-2 py-1 text-center text-[11px] font-extrabold leading-tight text-white shadow-sm active:bg-red-800 sm:text-[13px]"
         >
           <Flame className="h-5 w-5 shrink-0" />
-          <span>{UI_LABELS.fireTitle[lang]}</span>
+          <span>{t.fireTitle}</span>
         </button>
 
         <button
           type="button"
           onClick={onRepeatVoice}
-          className="flex h-16 items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-2 text-sm font-extrabold text-white shadow-sm active:bg-slate-700"
+          className="flex h-16 items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-2 text-xs font-extrabold text-white shadow-sm active:bg-slate-700 sm:text-sm"
         >
           <span className={isSpeaking ? 'sx-pulse' : ''}>
             <Volume2 className="h-5 w-5 shrink-0" />
           </span>
-          <span>VOICE</span>
+          <span>{t.voice}</span>
         </button>
       </div>
     </nav>

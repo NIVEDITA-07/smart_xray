@@ -16,6 +16,8 @@ import type {
 } from '../types/schema';
 import type { VehicleConfidenceInfo } from '../data/vehicles';
 import { triggerHaptic } from '../audio/hapticFeedback';
+import { TRANSLATIONS } from '../audio/i18n';
+import type { SupportedLang } from '../audio/voiceCommander';
 
 interface Handoff108ModalProps {
   isOpen: boolean;
@@ -26,6 +28,7 @@ interface Handoff108ModalProps {
   trappedSeat: SeatId;
   readyInSeconds: number;
   localCngRetrofitToggle: boolean;
+  lang?: SupportedLang;
   onClose: () => void;
 }
 
@@ -52,8 +55,10 @@ export function Handoff108Modal({
   trappedSeat,
   readyInSeconds,
   localCngRetrofitToggle,
+  lang = 'en',
   onClose,
 }: Handoff108ModalProps) {
+  const t = TRANSLATIONS[lang];
   const [checks, setChecks] = useState({
     stabilized: true,
     shutoffDone: false,
@@ -139,10 +144,10 @@ export function Handoff108Modal({
             </span>
             <div>
               <h2 className="text-sm font-extrabold leading-tight">
-                HANDOFF TO 108 AMBULANCE
+                {t.handoffTitle}
               </h2>
               <div className="text-[11px] font-bold text-slate-500">
-                Golden-Hour Checklist ({completedCount}/4 done)
+                {t.goldenHourChecklist} ({completedCount}/4)
               </div>
             </div>
           </div>
@@ -164,32 +169,32 @@ export function Handoff108Modal({
           {/* Interactive Golden-Hour Checklist */}
           <section className="rounded-2xl border border-[#E2E8F0] bg-white p-3.5 shadow-sm">
             <div className="mb-2 text-[11px] font-extrabold tracking-wider text-slate-500 uppercase">
-              Golden-Hour Extrication Checklist
+              {t.goldenHourChecklist}
             </div>
             <div className="flex flex-col gap-2">
               {(
                 [
                   [
                     'stabilized',
-                    '1. Vehicle Stabilized (Chocks / Cribbing)',
-                    `Orientation: ${ORIENTATION_LABELS[orientation]}`,
+                    t.check1Title,
+                    `${ORIENTATION_LABELS[orientation]}`,
                   ],
                   [
                     'shutoffDone',
-                    '2. Power / Fuel Shutoff Verified',
+                    t.check2Title,
                     plan.activeShutoff
                       ? plan.activeShutoff.actionShort
                       : 'All shutoffs blocked — treated as LIVE',
                   ],
                   [
                     'peelPeekDone',
-                    '3. Peel & Peek Trim Check Completed',
-                    'Checked for undeployed inflators & pretensioners',
+                    t.check3Title,
+                    t.airbagStandoff,
                   ],
                   [
                     'victimExtracted',
-                    '4. Victim Extricated & C-Spine Ready',
-                    `Trapped seat: ${SEAT_LABELS[trappedSeat]}`,
+                    t.check4Title,
+                    `${SEAT_LABELS[trappedSeat]}`,
                   ],
                 ] as const
               ).map(([key, title, subtitle]) => {
@@ -229,7 +234,7 @@ export function Handoff108Modal({
           <section className="rounded-2xl border-2 border-[#0F172A] bg-white p-4 shadow-sm">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-xs font-extrabold tracking-wider text-[#0F172A] uppercase">
-                108 Paramedic Trauma Summary
+                {t.traumaSummary}
               </span>
               <span
                 className="rounded-md px-2 py-0.5 text-[10px] font-extrabold"
@@ -296,12 +301,12 @@ export function Handoff108Modal({
             {copied ? (
               <>
                 <Check className="h-5 w-5 text-[#4ADE80]" />
-                <span>COPIED 108</span>
+                <span>{t.copied108}</span>
               </>
             ) : (
               <>
                 <ClipboardCopy className="h-5 w-5" />
-                <span>COPY FOR 108</span>
+                <span>{t.copyFor108}</span>
               </>
             )}
           </button>
@@ -315,7 +320,7 @@ export function Handoff108Modal({
             className="flex h-16 items-center justify-center gap-2 rounded-xl border-2 border-[#0F172A] bg-white px-3 text-sm font-extrabold text-[#0F172A] active:bg-slate-100"
           >
             <Printer className="h-5 w-5" />
-            <span>PRINT CARD</span>
+            <span>{t.printCard}</span>
           </button>
         </div>
       </div>

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { FuelType, VehicleProfile } from '../types/schema';
 import type { SupportedLang } from '../audio/voiceCommander';
-import { UI_LABELS } from '../audio/tamilScripts';
+import { TRANSLATIONS } from '../audio/i18n';
 import {
   getVehicleConfidence,
   OFFLINE_CATALOG_KB,
@@ -106,6 +106,10 @@ export function VehiclePicker({
   const [selectedBrand, setSelectedBrand] = useState('All Brands');
   const [listFuel, setListFuel] = useState('ALL');
   const [listTier, setListTier] = useState<'ALL' | 1 | 2>('ALL');
+  const t = TRANSLATIONS[lang];
+
+  const getTierLabel = (tier: 1 | 2 | 3) =>
+    tier === 1 ? t.t1Verified : tier === 2 ? t.t2Platform : t.t3Conservative;
 
   const fallbackVehicle = useMemo(
     () =>
@@ -169,10 +173,10 @@ export function VehiclePicker({
               className="flex h-14 items-center gap-1.5 pr-2 text-sm font-extrabold text-[#0F172A] active:opacity-70"
             >
               <ArrowLeft className="h-5 w-5" />
-              Home
+              {t.home}
             </button>
             <h1 className="flex-1 text-center text-sm font-extrabold tracking-tight text-[#0F172A]">
-              Select Vehicle &amp; Variant
+              {t.selectVehicleVariant}
             </h1>
             <button
               type="button"
@@ -191,7 +195,7 @@ export function VehiclePicker({
                 type="text"
                 value={listQuery}
                 onChange={(e) => setListQuery(e.target.value)}
-                placeholder="Filter by brand, model, variant..."
+                placeholder={t.filterModelsPlaceholder}
                 className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-[#0F172A] outline-none placeholder:text-slate-400"
               />
               {listQuery && (
@@ -242,9 +246,9 @@ export function VehiclePicker({
               ))}
               {(
                 [
-                  ['ALL', 'ALL TIERS'],
-                  [1, 'T1 VERIFIED'],
-                  [2, 'T2 PLATFORM'],
+                  ['ALL', t.allTiers],
+                  [1, t.t1Verified],
+                  [2, t.t2Platform],
                 ] as const
               ).map(([tierVal, label]) => (
                 <button
@@ -263,9 +267,9 @@ export function VehiclePicker({
             </div>
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-500">
               <span>
-                Showing {modelListVehicles.length} of {vehicles.length - 1} Indian models
+                {modelListVehicles.length} / {vehicles.length - 1} {t.showingModels}
               </span>
-              <span>OFFLINE • {OFFLINE_CATALOG_KB} KB INDEX</span>
+              <span>{t.offlineBadge} • {OFFLINE_CATALOG_KB} KB</span>
             </div>
           </div>
         </header>
@@ -298,7 +302,7 @@ export function VehiclePicker({
                         border: `1px solid ${conf.borderHex}`,
                       }}
                     >
-                      {conf.shortLabel}
+                      {getTierLabel(conf.tier)}
                     </span>
                     <span className="text-xs font-bold text-slate-400">
                       {v.yearRange}
@@ -308,8 +312,8 @@ export function VehiclePicker({
                     {v.name}
                   </div>
                   <div className="mt-0.5 text-xs font-bold text-slate-500">
-                    {v.brand} • {v.shutoffs.length} Shutoff
-                    {v.shutoffs.length === 1 ? '' : 's'}
+                    {v.brand} • {v.shutoffs.length}{' '}
+                    {v.shutoffs.length === 1 ? t.shutoffSingular : t.shutoffPlural}
                   </div>
                 </div>
                 <span className="text-xl font-extrabold text-[#0F172A]">→</span>
@@ -319,7 +323,7 @@ export function VehiclePicker({
 
           {modelListVehicles.length === 0 && (
             <div className="grid h-24 place-items-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm font-extrabold text-slate-400">
-              NO MATCHING VEHICLE
+              {t.noMatchingVehicle}
             </div>
           )}
         </main>
@@ -334,7 +338,7 @@ export function VehiclePicker({
                 className="flex min-h-[64px] w-full items-center gap-3 rounded-2xl border-2 border-dashed border-[#DC2626] bg-white px-4 py-3 text-left text-sm font-extrabold text-[#DC2626] active:bg-red-50"
               >
                 <HelpCircle className="h-7 w-7 shrink-0" />
-                <span>Can&apos;t find vehicle? Open Unlisted Wreck Fallback</span>
+                <span>{t.cantFindFallback}</span>
               </button>
             </div>
           </div>
@@ -363,19 +367,21 @@ export function VehiclePicker({
           {!isOnline ? (
             <span className="absolute right-4 flex h-8 items-center gap-1.5 rounded-full bg-[#16A34A] px-2.5 text-[10px] font-extrabold text-white">
               <span className="sx-pulse h-2 w-2 rounded-full bg-white" />
-              OFFLINE
+              {t.offlineBadge}
             </span>
           ) : (
             <span className="absolute right-4 flex h-7 items-center gap-1 rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2 text-[10px] font-extrabold text-[#15803D]">
-              0 KB NET
+              {t.zeroKbNet}
             </span>
           )}
         </div>
 
         {/* Live Offline Footprint Telemetry Bar */}
         <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-2 border-t border-[#F1F5F9] bg-[#F8FAFC] px-4 py-1.5 text-[10px] font-extrabold tracking-wider text-slate-600">
-          <span>OFFLINE PWA: {vehicles.length} INDIAN MODELS</span>
-          <span>{OFFLINE_CATALOG_KB} KB CATALOG • 0 KB NETWORK</span>
+          <span>
+            {vehicles.length} {t.offlinePwaModels}
+          </span>
+          <span>{t.catalogFootprint}</span>
         </div>
 
         {/* 4-Language Segmented Row (EN | हिन्दी | മലയാളം | தமிழ்) */}
@@ -412,7 +418,7 @@ export function VehiclePicker({
             type="text"
             value={homeQuery}
             onChange={(e) => setHomeQuery(e.target.value)}
-            placeholder="Search brand, model, variant (e.g. Punch iCNG)..."
+            placeholder={t.searchHomePlaceholder}
             className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-[#0F172A] outline-none placeholder:text-slate-400"
           />
           {homeQuery && (
@@ -436,10 +442,10 @@ export function VehiclePicker({
           <QrCode className="h-9 w-9 text-white" />
           <div>
             <div className="text-xl font-extrabold leading-tight tracking-tight">
-              {UI_LABELS.scanTitle[lang]}
+              {t.scanTitle}
             </div>
             <div className="mt-1 text-sm font-bold text-slate-300">
-              1-second offline vehicle match
+              {t.scanSubtitle}
             </div>
           </div>
         </button>
@@ -457,14 +463,14 @@ export function VehiclePicker({
         >
           <div className="pr-3">
             <div className="text-base font-extrabold text-[#0F172A]">
-              LOCAL CNG KIT
+              {t.localCngKit}
             </div>
             <div className="text-xs font-bold text-[#B45309]">
-              Aftermarket retrofit no-cut lock
+              {t.localCngSubtitle}
             </div>
           </div>
           <span className="flex shrink-0 items-center gap-2 text-xs font-extrabold text-[#0F172A]">
-            {localCngRetrofitToggle ? 'ON' : 'OFF'}
+            {localCngRetrofitToggle ? t.on : t.off}
             <span
               className="relative h-8 w-14 rounded-full transition-colors"
               style={{
@@ -503,7 +509,7 @@ export function VehiclePicker({
           onClick={onBrowseAllModels}
           className="flex h-14 w-full items-center justify-between px-1 text-base font-extrabold text-[#0F172A] active:opacity-70"
         >
-          <span>Browse All Models</span>
+          <span>{t.browseAllModels}</span>
           <span className="text-lg">→</span>
         </button>
 
@@ -535,7 +541,7 @@ export function VehiclePicker({
                         border: `1px solid ${conf.borderHex}`,
                       }}
                     >
-                      {conf.shortLabel}
+                      {getTierLabel(conf.tier)}
                     </span>
                   </div>
                   <span className="text-xs font-bold text-slate-500">
@@ -548,7 +554,8 @@ export function VehiclePicker({
                 <div className="mt-2 flex items-center justify-between text-xs font-extrabold text-[#B45309]">
                   <span className="flex items-center gap-1.5">
                     <AlertTriangle className="h-4 w-4" />
-                    {v.shutoffs.length} SHUTOFF{v.shutoffs.length === 1 ? '' : 'S'}
+                    {v.shutoffs.length}{' '}
+                    {v.shutoffs.length === 1 ? t.shutoffSingular : t.shutoffPlural}
                   </span>
                   <span className="text-base text-[#0F172A]">→</span>
                 </div>
@@ -558,7 +565,7 @@ export function VehiclePicker({
 
           {homeVehicles.length === 0 && (
             <div className="grid h-16 place-items-center rounded-2xl border border-dashed border-slate-300 bg-white text-sm font-extrabold text-slate-400">
-              NO MATCH — TAP BROWSE ALL OR UNLISTED WRECK
+              {t.noMatchHome}
             </div>
           )}
         </div>
@@ -573,9 +580,9 @@ export function VehiclePicker({
             <HelpCircle className="h-8 w-8 shrink-0" />
             <div>
               <div className="text-base font-extrabold leading-tight">
-                UNLISTED WRECK / UNKNOWN FUEL
+                {t.unlistedWreckTitle}
               </div>
-              <div className="mt-0.5 text-sm font-bold">Conservative Lock</div>
+              <div className="mt-0.5 text-sm font-bold">{t.unlistedWreckSubtitle}</div>
             </div>
           </button>
         )}

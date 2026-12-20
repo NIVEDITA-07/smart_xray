@@ -14,6 +14,7 @@ import {
   type SupportedLang,
 } from './audio/voiceCommander';
 import { getLocalizedSpokenText } from './audio/tamilScripts';
+import { TRANSLATIONS } from './audio/i18n';
 import {
   triggerFireModeFeedback,
   triggerHaptic,
@@ -233,6 +234,8 @@ export default function App() {
     triggerSpeech(text, lang);
   }, [plan, lang, triggerSpeech]);
 
+  const t = TRANSLATIONS[lang];
+
   const printFirePreview = useMemo(() => {
     if (!selectedVehicle || !crashInput) return null;
     return evaluateFireProtocol(selectedVehicle, {
@@ -298,7 +301,11 @@ export default function App() {
                       border: `1px solid ${confidence.borderHex}`,
                     }}
                   >
-                    {confidence.shortLabel}
+                    {confidence.tier === 1
+                      ? t.t1Verified
+                      : confidence.tier === 2
+                        ? t.t2Platform
+                        : t.t3Conservative}
                   </span>
                 </div>
                 <div className="truncate text-[11px] font-bold text-slate-500">
@@ -326,11 +333,11 @@ export default function App() {
                 }`}
               >
                 <Timer className="h-3 w-3" />
-                READY IN {readyInSeconds.toFixed(1)}s
+                {t.readyIn} {readyInSeconds.toFixed(1)}s
               </span>
               <span className="text-slate-600">
-                {isOnline ? 'CACHED PWA' : 'AIRPLANE MODE'} • 0 KB NET •{' '}
-                {VEHICLES.length} CARS ({OFFLINE_CATALOG_KB} KB)
+                {isOnline ? t.cachedPwa : t.airplaneMode} • {t.zeroKbNet} •{' '}
+                {VEHICLES.length} ({OFFLINE_CATALOG_KB} KB)
               </span>
             </div>
           </header>
@@ -341,8 +348,8 @@ export default function App() {
             <div className="no-print flex min-h-[64px] rounded-xl border border-[#E2E8F0] bg-white p-1">
               {(
                 [
-                  ['basic_cutter', 'Basic Cutter'],
-                  ['heavy_hydraulic', 'Heavy Hydraulic'],
+                  ['basic_cutter', t.basicCutter],
+                  ['heavy_hydraulic', t.heavyHydraulic],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -366,6 +373,7 @@ export default function App() {
             <PeelPeekBanner
               safetyLocks={plan.safetyLocks}
               waitSeconds={plan.activeShutoff?.waitSeconds ?? null}
+              lang={lang}
             />
 
             <XRayCanvas
@@ -394,7 +402,7 @@ export default function App() {
                 className="flex h-14 items-center justify-center gap-2 rounded-xl border-2 border-[#0F172A] bg-white px-3 text-xs font-extrabold text-[#0F172A] shadow-sm active:bg-slate-100"
               >
                 <Stethoscope className="h-4 w-4 shrink-0" />
-                <span>HANDOFF TO 108</span>
+                <span>{t.handoffTo108}</span>
               </button>
 
               <button
@@ -406,7 +414,7 @@ export default function App() {
                 className="flex h-14 items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-3 text-xs font-extrabold text-slate-700 shadow-sm active:bg-slate-100"
               >
                 <Printer className="h-4 w-4 shrink-0" />
-                <span>PRINT SHEET</span>
+                <span>{t.printSheet}</span>
               </button>
             </div>
 
@@ -462,6 +470,7 @@ export default function App() {
             vehicle={plan.vehicle}
             fireProtocol={plan.fireProtocol}
             isSpeaking={isSpeaking}
+            lang={lang}
             onDismiss={() => setFireOrLeakActive(false)}
             onRepeatAlert={handleRepeatVoice}
           />
@@ -476,6 +485,7 @@ export default function App() {
             trappedSeat={trappedSeat}
             readyInSeconds={readyInSeconds}
             localCngRetrofitToggle={localCngRetrofitToggle}
+            lang={lang}
             onClose={() => setIsHandoffOpen(false)}
           />
         </div>
@@ -486,8 +496,13 @@ export default function App() {
         isOpen={isScannerOpen}
         vehicles={VEHICLES}
         plateMap={DEMO_PLATE_MAP}
+        lang={lang}
         onClose={() => setIsScannerOpen(false)}
         onVehicleMatched={handleSelectVehicle}
+        onGreenEvPlateDetected={() => {
+          setIsScannerOpen(false);
+          setScreen('models');
+        }}
         matchVehicle={matchVehicleFromInput}
         startScanner={startQrScanner}
       />
