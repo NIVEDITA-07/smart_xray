@@ -1,0 +1,201 @@
+{
+  "id": "maruti_wagonr_scng",
+  "name": "Maruti Suzuki WagonR S-CNG",
+  "brand": "Maruti Suzuki",
+  "fuelType": "CNG_FACTORY",
+  "yearRange": "2019-2026",
+  "sourceNote": "HERO [OEM MANUAL SHUTOFF — CUT GEOMETRY UNVERIFIED FOR FIELD USE]",
+  "qrCodes": ["SXR-WAGONR-CNG", "MH-12-CNG-4410", "WAGONR-SCNG"],
+  "prdVentDirection": "rear_up",
+  "hazards": [
+    {
+      "id": "cng_tank_wagonr",
+      "type": "cng_tank",
+      "label": "200-Bar Boot CNG Cylinder",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 740, "y": 135 },
+        { "x": 885, "y": 135 },
+        { "x": 885, "y": 365 },
+        { "x": 740, "y": 365 }
+      ]
+    },
+    {
+      "id": "cng_line_wagonr",
+      "type": "cng_line",
+      "label": "Underbody High-Pressure CNG Line",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 220, "y": 235 },
+        { "x": 740, "y": 235 },
+        { "x": 740, "y": 265 },
+        { "x": 220, "y": 265 }
+      ]
+    },
+    {
+      "id": "petrol_tank_wagonr",
+      "type": "petrol_tank",
+      "label": "Secondary Petrol Tank (Under Rear Seat)",
+      "isoColor": "#8B0000",
+      "points": [
+        { "x": 605, "y": 175 },
+        { "x": 675, "y": 175 },
+        { "x": 675, "y": 325 },
+        { "x": 605, "y": 325 }
+      ]
+    },
+    {
+      "id": "lv_batt_wagonr",
+      "type": "lv_battery",
+      "label": "12V Engine Bay Battery",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 115, "y": 120 },
+        { "x": 165, "y": 120 },
+        { "x": 165, "y": 170 },
+        { "x": 115, "y": 170 }
+      ]
+    },
+    {
+      "id": "airbag_left_wagonr",
+      "type": "airbag_inflator",
+      "label": "Left Front/Side Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 118 },
+        { "x": 620, "y": 118 },
+        { "x": 620, "y": 136 },
+        { "x": 340, "y": 136 }
+      ]
+    },
+    {
+      "id": "airbag_right_wagonr",
+      "type": "airbag_inflator",
+      "label": "Right Front/Side Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 364 },
+        { "x": 620, "y": 364 },
+        { "x": 620, "y": 382 },
+        { "x": 340, "y": 382 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "wagonr_cng_valve",
+      "priority": 1,
+      "label": "Boot Cylinder Manual Shutoff Valve",
+      "actionShort": "Turn left-side boot CNG valve clockwise to close",
+      "accessZone": "rear",
+      "position": { "x": 755, "y": 150 },
+      "waitSeconds": 10
+    },
+    {
+      "id": "wagonr_front_12v",
+      "priority": 2,
+      "label": "Engine-Bay 12V Negative Disconnect",
+      "actionShort": "Disconnect 12V negative & pull CNG solenoid fuse",
+      "accessZone": "front",
+      "position": { "x": 140, "y": 145 },
+      "waitSeconds": 15
+    },
+    {
+      "id": "wagonr_right_switch",
+      "priority": 3,
+      "label": "Driver-Side CNG Selector Cutoff",
+      "actionShort": "Switch cabin selector off & pull dash CNG relay",
+      "accessZone": "right",
+      "position": { "x": 325, "y": 395 },
+      "waitSeconds": 15
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "wagonr_r_a",
+      "pillarName": "Right A-Pillar Upper",
+      "start": { "x": 285, "y": 428 },
+      "end": { "x": 315, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_wagonr"]
+    },
+    {
+      "id": "wagonr_r_b",
+      "pillarName": "Right B-Pillar Upper",
+      "start": { "x": 490, "y": 428 },
+      "end": { "x": 510, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_wagonr"]
+    },
+    {
+      "id": "wagonr_l_a",
+      "pillarName": "Left A-Pillar Upper",
+      "start": { "x": 285, "y": 72 },
+      "end": { "x": 315, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_wagonr"]
+    },
+    {
+      "id": "wagonr_l_b",
+      "pillarName": "Left B-Pillar Upper",
+      "start": { "x": 490, "y": 72 },
+      "end": { "x": 510, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_wagonr"]
+    },
+    {
+      "id": "wagonr_roof_rear",
+      "pillarName": "Rear Roof Flap Hinge",
+      "start": { "x": 705, "y": 100 },
+      "end": { "x": 705, "y": 215 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["cng_tank_wagonr", "cng_line_wagonr"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "wagonr_right_tunnel",
+      "name": "Right-Side B-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["wagonr_r_a", "wagonr_r_b"],
+      "spokenSummary": {
+        "en": "Close boot CNG valve clockwise. Cut right A and B pillars.",
+        "hi": "बूट CNG वाल्व क्लॉकवाइज बंद करें। दायां A और B पिलर काटें।",
+        "ml": "ബൂട്ട് CNG വാൽവ് അടയ്ക്കുക. വലത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "wagonr_left_tunnel",
+      "name": "Left-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["wagonr_l_a", "wagonr_l_b"],
+      "spokenSummary": {
+        "en": "Close CNG valve. Peel trim and cut left A and B pillars.",
+        "hi": "CNG वाल्व बंद करें। ट्रिम हटाकर बायां A और B पिलर काटें।",
+        "ml": "CNG വാൽവ് അടയ്ക്കുക. ഇടത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "wagonr_roof_flap",
+      "name": "3-Cut Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["wagonr_l_a", "wagonr_r_a", "wagonr_roof_rear"],
+      "spokenSummary": {
+        "en": "Shut CNG valve. Cut A-pillars and fold roof back safely.",
+        "hi": "CNG वाल्व बंद करें। A-पिलर काटकर छत पीछे मोड़ें।",
+        "ml": "CNG വാൽവ് അടയ്ക്കുക. A-പില്ലറുകൾ മുറിച്ച് മേൽക്കൂര മടക്കുക."
+      }
+    }
+  ]
+}

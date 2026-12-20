@@ -1,0 +1,177 @@
+{
+  "id": "tata_ace_cng",
+  "name": "Tata Ace CNG (Mini-Truck)",
+  "brand": "Tata Motors",
+  "fuelType": "CNG_FACTORY",
+  "yearRange": "2018-2026",
+  "sourceNote": "HERO [ENGINEERING PROTOTYPE — PENDING OEM RESCUE SHEET]",
+  "qrCodes": ["SXR-ACE-CNG", "GJ-05-CNG-4401", "ACE-CNG"],
+  "prdVentDirection": "underbody_rear",
+  "hazards": [
+    {
+      "id": "cng_left_ace",
+      "type": "cng_tank",
+      "label": "Left Chassis-Mounted CNG Cylinder",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 540, "y": 130 },
+        { "x": 850, "y": 130 },
+        { "x": 850, "y": 218 },
+        { "x": 540, "y": 218 }
+      ]
+    },
+    {
+      "id": "cng_right_ace",
+      "type": "cng_tank",
+      "label": "Right Chassis-Mounted CNG Cylinder",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 540, "y": 282 },
+        { "x": 850, "y": 282 },
+        { "x": 850, "y": 370 },
+        { "x": 540, "y": 370 }
+      ]
+    },
+    {
+      "id": "cng_line_ace",
+      "type": "cng_line",
+      "label": "High-Pressure Frame-Rail CNG Line",
+      "isoColor": "#00B050",
+      "points": [
+        { "x": 200, "y": 235 },
+        { "x": 540, "y": 235 },
+        { "x": 540, "y": 265 },
+        { "x": 200, "y": 265 }
+      ]
+    },
+    {
+      "id": "lv_batt_ace",
+      "type": "lv_battery",
+      "label": "12V Chassis Battery (Left Step)",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 380, "y": 95 },
+        { "x": 440, "y": 95 },
+        { "x": 440, "y": 145 },
+        { "x": 380, "y": 145 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "ace_left_valve",
+      "priority": 1,
+      "label": "Left Chassis Cylinder Manual Valve",
+      "actionShort": "Turn left underbody CNG cylinder valve clockwise",
+      "accessZone": "left",
+      "position": { "x": 560, "y": 145 },
+      "waitSeconds": 10
+    },
+    {
+      "id": "ace_right_valve",
+      "priority": 2,
+      "label": "Right Chassis Cylinder Manual Valve",
+      "actionShort": "Close right underbody CNG cylinder valve clockwise",
+      "accessZone": "right",
+      "position": { "x": 560, "y": 355 },
+      "waitSeconds": 10
+    },
+    {
+      "id": "ace_front_cutoff",
+      "priority": 3,
+      "label": "Cab Ignition & Battery Relay",
+      "actionShort": "Kill ignition switch & disconnect chassis 12V lead",
+      "accessZone": "front",
+      "position": { "x": 150, "y": 300 },
+      "waitSeconds": 15
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "ace_r_a",
+      "pillarName": "Right Cab A-Pillar",
+      "start": { "x": 170, "y": 428 },
+      "end": { "x": 200, "y": 402 },
+      "steelGrade": "mild",
+      "accessZone": "right",
+      "nearbyHazards": []
+    },
+    {
+      "id": "ace_r_b",
+      "pillarName": "Right Cab Rear Corner Pillar",
+      "start": { "x": 320, "y": 428 },
+      "end": { "x": 345, "y": 402 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["cng_line_ace"]
+    },
+    {
+      "id": "ace_l_a",
+      "pillarName": "Left Cab A-Pillar",
+      "start": { "x": 170, "y": 72 },
+      "end": { "x": 200, "y": 98 },
+      "steelGrade": "mild",
+      "accessZone": "left",
+      "nearbyHazards": []
+    },
+    {
+      "id": "ace_l_b",
+      "pillarName": "Left Cab Rear Corner Pillar",
+      "start": { "x": 320, "y": 72 },
+      "end": { "x": 345, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["lv_batt_ace"]
+    },
+    {
+      "id": "ace_cab_roof",
+      "pillarName": "Cab Roof Rear Hinge",
+      "start": { "x": 345, "y": 100 },
+      "end": { "x": 345, "y": 210 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["cng_line_ace"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "ace_right_cab",
+      "name": "Right Cab Door Removal",
+      "targetSeats": ["driver_rhd"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["ace_r_a", "ace_r_b"],
+      "spokenSummary": {
+        "en": "Close chassis CNG valves. Cut right cab A and rear pillars.",
+        "hi": "चेसिस CNG वाल्व बंद करें। दायां कैब A और पिछला पिलर काटें।",
+        "ml": "ചേസിസ് CNG വാൽവുകൾ അടയ്ക്കുക. വലത് ക്യാബ് പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "ace_left_cab",
+      "name": "Left Cab Opposite Access",
+      "targetSeats": ["front_pass", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["ace_l_a", "ace_l_b"],
+      "spokenSummary": {
+        "en": "Close left CNG valve. Cut left cab A and rear pillars.",
+        "hi": "बायां CNG वाल्व बंद करें। बायां कैब पिलर काटें।",
+        "ml": "ഇടത് CNG വാൽവ് അടയ്ക്കുക. ഇടത് ക്യാബ് പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "ace_roof_flap",
+      "name": "Cab Roof Flap (Cargo Clear)",
+      "targetSeats": ["driver_rhd", "front_pass"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["ace_l_a", "ace_r_a", "ace_cab_roof"],
+      "spokenSummary": {
+        "en": "Isolate CNG valves. Fold cab roof back; avoid rear frame tanks.",
+        "hi": "CNG वाल्व बंद करें। कैब छत मोड़ें; पिछले टैंक से बचें।",
+        "ml": "CNG വാൽവുകൾ അടയ്ക്കുക. ക്യാബ് മേൽക്കൂര മടക്കുക; ടാങ്ക് ഒഴിവാക്കുക."
+      }
+    }
+  ]
+}

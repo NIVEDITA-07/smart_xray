@@ -1,0 +1,213 @@
+{
+  "id": "mg_zs_iso",
+  "name": "MG ZS EV (ISO 17840)",
+  "brand": "MG Motor",
+  "fuelType": "EV",
+  "yearRange": "2020-2026",
+  "sourceNote": "HERO [OEM ISO 17840 REF — PROTOTYPE GEOMETRY, NOT FIELD-CERTIFIED]",
+  "qrCodes": ["SXR-MG-ZS", "KA-01-MG-4032", "MG-ZS-EV"],
+  "prdVentDirection": "none",
+  "hazards": [
+    {
+      "id": "hv_pack_mg",
+      "type": "hv_battery",
+      "label": "403.2V Underfloor Lithium-Ion Pack",
+      "isoColor": "#FFA500",
+      "points": [
+        { "x": 340, "y": 155 },
+        { "x": 660, "y": 155 },
+        { "x": 660, "y": 345 },
+        { "x": 340, "y": 345 }
+      ]
+    },
+    {
+      "id": "hv_cable_mg",
+      "type": "hv_cable",
+      "label": "Front HV Inverter Bus Cable",
+      "isoColor": "#FFA500",
+      "points": [
+        { "x": 150, "y": 235 },
+        { "x": 340, "y": 235 },
+        { "x": 340, "y": 265 },
+        { "x": 150, "y": 265 }
+      ]
+    },
+    {
+      "id": "lv_batt_mg",
+      "type": "lv_battery",
+      "label": "12V Negative Terminal (Front Left)",
+      "isoColor": "#FFFF00",
+      "points": [
+        { "x": 120, "y": 115 },
+        { "x": 175, "y": 115 },
+        { "x": 175, "y": 165 },
+        { "x": 120, "y": 165 }
+      ]
+    },
+    {
+      "id": "airbag_left_mg",
+      "type": "airbag_inflator",
+      "label": "Left Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 118 },
+        { "x": 660, "y": 118 },
+        { "x": 660, "y": 136 },
+        { "x": 340, "y": 136 }
+      ]
+    },
+    {
+      "id": "airbag_right_mg",
+      "type": "airbag_inflator",
+      "label": "Right Curtain Airbag Inflator",
+      "isoColor": "#FF0000",
+      "points": [
+        { "x": 340, "y": 364 },
+        { "x": 660, "y": 364 },
+        { "x": 660, "y": 382 },
+        { "x": 340, "y": 382 }
+      ]
+    },
+    {
+      "id": "boron_left_mg",
+      "type": "boron_steel",
+      "label": "Ultra-High-Strength Boron A/B Pillar (Left)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 480, "y": 75 },
+        { "x": 520, "y": 75 },
+        { "x": 520, "y": 110 },
+        { "x": 480, "y": 110 }
+      ]
+    },
+    {
+      "id": "boron_right_mg",
+      "type": "boron_steel",
+      "label": "Ultra-High-Strength Boron A/B Pillar (Right)",
+      "isoColor": "#008080",
+      "points": [
+        { "x": 480, "y": 390 },
+        { "x": 520, "y": 390 },
+        { "x": 520, "y": 425 },
+        { "x": 480, "y": 425 }
+      ]
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "mg_front_12v",
+      "priority": 1,
+      "label": "Front 12V Negative Disconnect",
+      "actionShort": "Disconnect 12V negative terminal in front bonnet",
+      "accessZone": "front",
+      "position": { "x": 148, "y": 140 },
+      "waitSeconds": 60
+    },
+    {
+      "id": "mg_right_rear_msd",
+      "priority": 2,
+      "label": "Right Rear Seat MSD Plug",
+      "actionShort": "Lift right-rear seat cushion and pull orange MSD plug",
+      "accessZone": "right",
+      "position": { "x": 585, "y": 335 },
+      "waitSeconds": 180
+    },
+    {
+      "id": "mg_rear_fuse",
+      "priority": 3,
+      "label": "Boot Aux Relay Isolation",
+      "actionShort": "Pull HV interlock relay in rear-left boot trim",
+      "accessZone": "rear",
+      "position": { "x": 775, "y": 150 },
+      "waitSeconds": 180
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "mg_r_a",
+      "pillarName": "Right A-Pillar Upper",
+      "start": { "x": 285, "y": 428 },
+      "end": { "x": 315, "y": 402 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_mg"]
+    },
+    {
+      "id": "mg_r_b",
+      "pillarName": "Right B-Pillar Upper",
+      "start": { "x": 490, "y": 428 },
+      "end": { "x": 510, "y": 402 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["airbag_right_mg"]
+    },
+    {
+      "id": "mg_l_a",
+      "pillarName": "Left A-Pillar Upper",
+      "start": { "x": 285, "y": 72 },
+      "end": { "x": 315, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_mg"]
+    },
+    {
+      "id": "mg_l_b",
+      "pillarName": "Left B-Pillar Upper",
+      "start": { "x": 490, "y": 72 },
+      "end": { "x": 510, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["airbag_left_mg"]
+    },
+    {
+      "id": "mg_roof_rear",
+      "pillarName": "Rear Roof Hinge Cut",
+      "start": { "x": 705, "y": 100 },
+      "end": { "x": 705, "y": 400 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["airbag_left_mg", "airbag_right_mg"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "mg_right_tunnel",
+      "name": "Right-Side B-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["mg_r_a", "mg_r_b"],
+      "spokenSummary": {
+        "en": "Disconnect 12V negative. Peel trim, cut right A and B boron pillars.",
+        "hi": "12V नेगेटिव हटाएं। ट्रिम हटाकर दायां A और B बोरॉन पिलर काटें।",
+        "ml": "12V നെഗറ്റീവ് മാറ്റുക. ട്രിം നീക്കി വലത് A, B ബോറോൺ പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "mg_left_tunnel",
+      "name": "Left-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["mg_l_a", "mg_l_b"],
+      "spokenSummary": {
+        "en": "Isolate 403V pack. Peel trim and cut left A and B pillars.",
+        "hi": "403V पैक आइसोलेट करें। बायां A और B पिलर काटें।",
+        "ml": "403V പാക്ക് ഐസൊലേറ്റ് ചെയ്യുക. ഇടത് A, B പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "mg_roof_flap",
+      "name": "3-Cut Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["mg_l_a", "mg_r_a", "mg_roof_rear"],
+      "spokenSummary": {
+        "en": "Pull MSD or 12V. Cut A-pillars and fold roof backward.",
+        "hi": "MSD या 12V हटाएं। A-पिलर काटकर छत पीछे मोड़ें।",
+        "ml": "MSD അല്ലെങ്കിൽ 12V മാറ്റുക. A-പില്ലറുകൾ മുറിച്ച് മേൽക്കൂര പിന്നിലേക്ക് മടക്കുക."
+      }
+    }
+  ]
+}
