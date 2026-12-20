@@ -58,6 +58,7 @@ const AGENCY_LABELS: Record<AgencyCode, string> = {
 };
 
 const QUICK_DEMO_PLATES: { plate: string; label: string }[] = [
+  { plate: 'KL-75-F-6747', label: 'Grand Vitara' },
   { plate: 'KL-07-EV-2026', label: 'Nexon EV' },
   { plate: 'TN-09-ICNG-88', label: 'Punch iCNG' },
   { plate: 'MH-12-CNG-4410', label: 'WagonR CNG' },

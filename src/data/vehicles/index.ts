@@ -38,7 +38,15 @@ const CATALOG_VEHICLES: VehicleProfile[] = INDIA_CATALOG
       yearRange: entry.yearRange,
       sourceNote:
         'CLASS FALLBACK — CONSERVATIVE ENVELOPE (OEM SHEET PENDING)',
-      qrCodes: [`SMARTXRAY:${entry.id.toUpperCase()}`],
+      qrCodes:
+        entry.id === 'maruti_grand_vitara_hybrid'
+          ? [
+              `SMARTXRAY:${entry.id.toUpperCase()}`,
+              'SXR-GRAND-VITARA',
+              'KL-75-F-6747',
+              'KL75F6747',
+            ]
+          : [`SMARTXRAY:${entry.id.toUpperCase()}`],
       prdVentDirection: tpl.prdVentDirection,
       hazards: tpl.hazards,
       shutoffs: tpl.shutoffs,
@@ -60,6 +68,7 @@ export const VEHICLES: VehicleProfile[] = [
 ];
 
 export const DEMO_PLATE_MAP: Record<string, string> = {
+  'KL-75-F-6747': 'maruti_grand_vitara_hybrid',
   'KL-07-EV-2026': 'tata_nexon_ev',
   'MH-12-CNG-4410': 'maruti_wagonr_scng',
   'TN-09-ICNG-88': 'tata_punch_icng',
