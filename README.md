@@ -181,10 +181,10 @@ npm run build        # Production PWA build with Workbox offline precache
 
 ## 7. Demo and Pitch Links
 
+- **Demo Video (Live Real-Vehicle Walkthrough):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1osRQ6KUjTKlOfv3Qvv3A9or-ptdOPpVE/view?usp=drivesdk)
+- **Pitch Deck (PDF):** [View Smart X-Ray Pitch Deck (`docs/Smart_X-Ray_Pitch_Deck.pdf`)](https://github.com/NIVEDITA-07/smart_xray/blob/main/docs/Smart_X-Ray_Pitch_Deck.pdf)
 - **Android APK (Recommended for Live Testing):** [SmartXRay-v1.0.apk (4.64 MB Direct Download)](https://github.com/NIVEDITA-07/smart_xray/raw/main/releases/SmartXRay-v1.0.apk)
 - **GitHub Repository:** https://github.com/NIVEDITA-07/smart_xray
-- **Demo Video (≤ 2 min):** *Submitted on Unstop (IITM CoERS 2027 Portal)*
-- **Pitch Deck (PDF/PPT):** *Submitted on Unstop (IITM CoERS 2027 Portal)*
 
 ---
 
