@@ -1,0 +1,222 @@
+{
+  "id": "tata_punch_icng",
+  "name": "Tata Punch iCNG",
+  "brand": "Tata Motors",
+  "fuelType": "CNG_TWIN",
+  "yearRange": "2023–2026",
+  "sourceNote": "Tata Twin-Cylinder Under-Floor iCNG architecture (hidden beneath luggage board)",
+  "qrCodes": ["SXR-PUNCH-ICNG", "TN-09-ICNG-88", "TATA-PUNCH-ICNG"],
+  "prdVentDirection": "underbody_rear",
+  "hazards": [
+    {
+      "id": "punch-cng-tank-l",
+      "type": "cng_tank",
+      "label": "Hidden Under-Floor CNG Cylinder #1 (Left)",
+      "points": [
+        { "x": 730, "y": 130 },
+        { "x": 885, "y": 130 },
+        { "x": 885, "y": 232 },
+        { "x": 730, "y": 232 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "punch-cng-tank-r",
+      "type": "cng_tank",
+      "label": "Hidden Under-Floor CNG Cylinder #2 (Right)",
+      "points": [
+        { "x": 730, "y": 268 },
+        { "x": 885, "y": 268 },
+        { "x": 885, "y": 370 },
+        { "x": 730, "y": 370 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "punch-cng-line",
+      "type": "cng_line",
+      "label": "Twin-Cylinder High-Pressure CNG Line",
+      "points": [
+        { "x": 210, "y": 238 },
+        { "x": 735, "y": 238 },
+        { "x": 735, "y": 262 },
+        { "x": 210, "y": 262 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "punch-petrol-tank",
+      "type": "petrol_tank",
+      "label": "Petrol Tank (Under Rear Seat)",
+      "points": [
+        { "x": 565, "y": 175 },
+        { "x": 690, "y": 175 },
+        { "x": 690, "y": 325 },
+        { "x": 565, "y": 325 }
+      ],
+      "isoColor": "#8B0000"
+    },
+    {
+      "id": "punch-lv-batt",
+      "type": "lv_battery",
+      "label": "12V Battery (Front Engine Bay)",
+      "points": [
+        { "x": 105, "y": 120 },
+        { "x": 178, "y": 120 },
+        { "x": 178, "y": 182 },
+        { "x": 105, "y": 182 }
+      ],
+      "isoColor": "#FFFF00"
+    },
+    {
+      "id": "punch-boron-b-l",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar Reinforcement (Left)",
+      "points": [
+        { "x": 486, "y": 70 },
+        { "x": 514, "y": 70 },
+        { "x": 514, "y": 102 },
+        { "x": 486, "y": 102 }
+      ],
+      "isoColor": "#008080"
+    },
+    {
+      "id": "punch-boron-b-r",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar Reinforcement (Right)",
+      "points": [
+        { "x": 486, "y": 398 },
+        { "x": 514, "y": 398 },
+        { "x": 514, "y": 430 },
+        { "x": 486, "y": 430 }
+      ],
+      "isoColor": "#008080"
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "punch-shutoff-1",
+      "priority": 1,
+      "label": "Twin-Cylinder Rear Under-Floor Valves",
+      "actionShort": "Lift boot board and close BOTH twin CNG valves clockwise",
+      "accessZone": "rear",
+      "position": { "x": 755, "y": 250 },
+      "waitSeconds": 0
+    },
+    {
+      "id": "punch-shutoff-2",
+      "priority": 2,
+      "label": "Front 12V Battery Cutoff",
+      "actionShort": "Disconnect front 12V battery to engage micro-switch cutoff",
+      "accessZone": "front",
+      "position": { "x": 142, "y": 150 },
+      "waitSeconds": 60
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "pn-cut-r-a",
+      "pillarName": "Right A-Pillar",
+      "start": { "x": 305, "y": 402 },
+      "end": { "x": 305, "y": 428 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": []
+    },
+    {
+      "id": "pn-cut-r-b",
+      "pillarName": "Right B-Pillar (Boron)",
+      "start": { "x": 500, "y": 402 },
+      "end": { "x": 500, "y": 428 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["punch-boron-b-r"]
+    },
+    {
+      "id": "pn-cut-l-a",
+      "pillarName": "Left A-Pillar",
+      "start": { "x": 305, "y": 72 },
+      "end": { "x": 305, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": []
+    },
+    {
+      "id": "pn-cut-l-b",
+      "pillarName": "Left B-Pillar (Boron)",
+      "start": { "x": 500, "y": 72 },
+      "end": { "x": 500, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["punch-boron-b-l"]
+    },
+    {
+      "id": "pn-roof-a-r",
+      "pillarName": "Roof Rail Right A-Pillar",
+      "start": { "x": 315, "y": 404 },
+      "end": { "x": 315, "y": 426 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": []
+    },
+    {
+      "id": "pn-roof-a-l",
+      "pillarName": "Roof Rail Left A-Pillar",
+      "start": { "x": 315, "y": 74 },
+      "end": { "x": 315, "y": 96 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": []
+    },
+    {
+      "id": "pn-roof-c-l",
+      "pillarName": "Roof Rail Left C-Pillar (Forward of Twin Tanks)",
+      "start": { "x": 675, "y": 74 },
+      "end": { "x": 675, "y": 96 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["punch-cng-tank-l"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "pn-right-side",
+      "name": "Right Driver-Side Extraction",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["pn-cut-r-a", "pn-cut-r-b"],
+      "spokenSummary": {
+        "en": "Hidden twin CNG tanks under boot. Cut right A and B.",
+        "hi": "डिग्गी नीचे दो सीएनजी टैंक हैं। दायां ए और बी काटें।",
+        "ml": "ബൂട്ടിനടിയിൽ ഇരട്ട സിഎൻജി ടാങ്ക്. വലത് എ, ബി മുറിക്കുക."
+      }
+    },
+    {
+      "id": "pn-left-side",
+      "name": "Left Passenger-Side Extraction",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["pn-cut-l-a", "pn-cut-l-b"],
+      "spokenSummary": {
+        "en": "Avoid hidden rear twin tanks. Cut left A and B.",
+        "hi": "छिपे पिछले टैंक से बचें। बायां ए और बी काटें।",
+        "ml": "പിന്നിലെ ഇരട്ട ടാങ്ക് ഒഴിവാക്കുക. ഇടത് എ, ബി മുറിക്കുക."
+      }
+    },
+    {
+      "id": "pn-roof-flap",
+      "name": "Upper Cabin Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["pn-roof-a-r", "pn-roof-a-l", "pn-roof-c-l"],
+      "spokenSummary": {
+        "en": "Do not cut boot floor. Cut A-pillars and left C.",
+        "hi": "पिछला फर्श न काटें। दोनों ए और बायां सी काटें।",
+        "ml": "ബൂട്ട് മുറിക്കരുത്. ഇരു എ-പില്ലറും ഇടത് സിയും മുറിക്കുക."
+      }
+    }
+  ]
+}

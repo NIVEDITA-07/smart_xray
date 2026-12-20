@@ -1,0 +1,219 @@
+{
+  "id": "maruti_wagonr_scng",
+  "name": "Maruti WagonR S-CNG",
+  "brand": "Maruti Suzuki",
+  "fuelType": "CNG_FACTORY",
+  "yearRange": "2019–2026",
+  "sourceNote": "Factory S-CNG 200-bar boot cylinder with left-hand manual shutoff knob",
+  "qrCodes": ["SXR-WAGONR-CNG", "MH-12-CNG-4410", "MARUTI-WAGONR-SCNG"],
+  "prdVentDirection": "rear_up",
+  "hazards": [
+    {
+      "id": "wagonr-cng-tank",
+      "type": "cng_tank",
+      "label": "200-Bar Factory CNG Cylinder (Boot)",
+      "points": [
+        { "x": 745, "y": 135 },
+        { "x": 885, "y": 135 },
+        { "x": 885, "y": 365 },
+        { "x": 745, "y": 365 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "wagonr-cng-line",
+      "type": "cng_line",
+      "label": "High-Pressure Underbody CNG Fuel Line",
+      "points": [
+        { "x": 200, "y": 235 },
+        { "x": 750, "y": 235 },
+        { "x": 750, "y": 265 },
+        { "x": 200, "y": 265 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "wagonr-petrol-tank",
+      "type": "petrol_tank",
+      "label": "Petrol Tank (Under Rear Bench)",
+      "points": [
+        { "x": 565, "y": 175 },
+        { "x": 695, "y": 175 },
+        { "x": 695, "y": 325 },
+        { "x": 565, "y": 325 }
+      ],
+      "isoColor": "#8B0000"
+    },
+    {
+      "id": "wagonr-lv-batt",
+      "type": "lv_battery",
+      "label": "12V Engine-Bay Battery",
+      "points": [
+        { "x": 100, "y": 120 },
+        { "x": 175, "y": 120 },
+        { "x": 175, "y": 185 },
+        { "x": 100, "y": 185 }
+      ],
+      "isoColor": "#FFFF00"
+    },
+    {
+      "id": "wagonr-pretensioner-l",
+      "type": "pretensioner",
+      "label": "Left Seatbelt Pretensioner",
+      "points": [
+        { "x": 490, "y": 135 },
+        { "x": 512, "y": 135 },
+        { "x": 512, "y": 155 },
+        { "x": 490, "y": 155 }
+      ],
+      "isoColor": "#982B8F"
+    },
+    {
+      "id": "wagonr-pretensioner-r",
+      "type": "pretensioner",
+      "label": "Right Seatbelt Pretensioner",
+      "points": [
+        { "x": 490, "y": 345 },
+        { "x": 512, "y": 345 },
+        { "x": 512, "y": 365 },
+        { "x": 490, "y": 365 }
+      ],
+      "isoColor": "#982B8F"
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "wagonr-shutoff-1",
+      "priority": 1,
+      "label": "Left-Side Boot Cylinder Manual Valve",
+      "actionShort": "Turn LH boot CNG valve clockwise to close",
+      "accessZone": "left",
+      "position": { "x": 760, "y": 150 },
+      "waitSeconds": 0
+    },
+    {
+      "id": "wagonr-shutoff-2",
+      "priority": 2,
+      "label": "Engine-Bay 12V Negative Disconnect",
+      "actionShort": "Disconnect 12V negative terminal to lock CNG solenoid",
+      "accessZone": "front",
+      "position": { "x": 140, "y": 152 },
+      "waitSeconds": 60
+    },
+    {
+      "id": "wagonr-shutoff-3",
+      "priority": 3,
+      "label": "Rear Hatch Direct Cylinder Valve",
+      "actionShort": "Reach rear boot cylinder knob and turn clockwise",
+      "accessZone": "rear",
+      "position": { "x": 815, "y": 250 },
+      "waitSeconds": 0
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "wr-cut-r-a",
+      "pillarName": "Right A-Pillar",
+      "start": { "x": 305, "y": 402 },
+      "end": { "x": 305, "y": 428 },
+      "steelGrade": "mild",
+      "accessZone": "right",
+      "nearbyHazards": []
+    },
+    {
+      "id": "wr-cut-r-b",
+      "pillarName": "Right B-Pillar",
+      "start": { "x": 500, "y": 402 },
+      "end": { "x": 500, "y": 428 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["wagonr-pretensioner-r"]
+    },
+    {
+      "id": "wr-cut-l-a",
+      "pillarName": "Left A-Pillar",
+      "start": { "x": 305, "y": 72 },
+      "end": { "x": 305, "y": 98 },
+      "steelGrade": "mild",
+      "accessZone": "left",
+      "nearbyHazards": []
+    },
+    {
+      "id": "wr-cut-l-b",
+      "pillarName": "Left B-Pillar",
+      "start": { "x": 500, "y": 72 },
+      "end": { "x": 500, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["wagonr-pretensioner-l"]
+    },
+    {
+      "id": "wr-roof-a-r",
+      "pillarName": "Roof Rail Right A-Pillar",
+      "start": { "x": 315, "y": 404 },
+      "end": { "x": 315, "y": 426 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": []
+    },
+    {
+      "id": "wr-roof-a-l",
+      "pillarName": "Roof Rail Left A-Pillar",
+      "start": { "x": 315, "y": 74 },
+      "end": { "x": 315, "y": 96 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": []
+    },
+    {
+      "id": "wr-roof-c-r",
+      "pillarName": "Roof Rail Right C-Pillar (Forward of Tank)",
+      "start": { "x": 675, "y": 404 },
+      "end": { "x": 675, "y": 426 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["wagonr-cng-tank"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "wr-right-access",
+      "name": "Right Driver-Side B-Pillar Removal",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["wr-cut-r-a", "wr-cut-r-b"],
+      "spokenSummary": {
+        "en": "Avoid rear CNG tank. Cut right A and B pillars.",
+        "hi": "पिछले सीएनजी टैंक से बचें। दायां ए और बी पिलर काटें।",
+        "ml": "പിന്നിലെ സിഎൻജി ടാങ്ക് ഒഴിവാക്കുക. വലത് എ, ബി പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "wr-left-access",
+      "name": "Left Passenger-Side Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["wr-cut-l-a", "wr-cut-l-b"],
+      "spokenSummary": {
+        "en": "Clear boot CNG cylinder. Cut left A and B pillars.",
+        "hi": "डिग्गी सीएनजी से दूर रहें। बायां ए और बी पिलर काटें।",
+        "ml": "ബൂട്ട് സിഎൻജി ഒഴിവാക്കുക. ഇടത് എ, ബി പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "wr-roof-flap",
+      "name": "Forward Roof Flap (Clear of Boot Cylinder)",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["wr-roof-a-r", "wr-roof-a-l", "wr-roof-c-r"],
+      "spokenSummary": {
+        "en": "Flap roof forward of CNG tank: cut A-pillars and right C.",
+        "hi": "सीएनजी टैंक से आगे दोनों ए और दायां सी पिलर काटें।",
+        "ml": "സിഎൻജി ടാങ്കിന് മുന്നിൽ ഇരു എ-പില്ലറും വലത് സിയും മുറിക്കുക."
+      }
+    }
+  ]
+}

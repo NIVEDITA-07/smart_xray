@@ -1,0 +1,234 @@
+{
+  "id": "mg_zs_iso",
+  "name": "MG ZS EV (ISO 17840 Ref)",
+  "brand": "MG Motor",
+  "fuelType": "EV",
+  "yearRange": "2021–2026",
+  "sourceNote": "Official ISO 17840 Reference Rescue Sheet (403.2V HV pack, MSD under right rear seat)",
+  "qrCodes": ["SXR-MG-ZS", "KA-01-MG-4032", "MG-ZS-ISO17840"],
+  "prdVentDirection": "none",
+  "hazards": [
+    {
+      "id": "mg-hv-pack",
+      "type": "hv_battery",
+      "label": "403.2V Underfloor HV Battery Pack",
+      "points": [
+        { "x": 335, "y": 155 },
+        { "x": 675, "y": 155 },
+        { "x": 675, "y": 345 },
+        { "x": 335, "y": 345 }
+      ],
+      "isoColor": "#FFA500"
+    },
+    {
+      "id": "mg-hv-cable",
+      "type": "hv_cable",
+      "label": "403V HV Cable Bus to Front Inverter",
+      "points": [
+        { "x": 160, "y": 228 },
+        { "x": 340, "y": 228 },
+        { "x": 340, "y": 272 },
+        { "x": 160, "y": 272 }
+      ],
+      "isoColor": "#FFA500"
+    },
+    {
+      "id": "mg-lv-batt",
+      "type": "lv_battery",
+      "label": "12V Auxiliary Battery (Front Bonnet)",
+      "points": [
+        { "x": 105, "y": 120 },
+        { "x": 178, "y": 120 },
+        { "x": 178, "y": 180 },
+        { "x": 105, "y": 180 }
+      ],
+      "isoColor": "#FFFF00"
+    },
+    {
+      "id": "mg-inflator-l",
+      "type": "airbag_inflator",
+      "label": "Left Curtain Airbag Inflator",
+      "points": [
+        { "x": 350, "y": 118 },
+        { "x": 655, "y": 118 },
+        { "x": 655, "y": 136 },
+        { "x": 350, "y": 136 }
+      ],
+      "isoColor": "#FF0000"
+    },
+    {
+      "id": "mg-inflator-r",
+      "type": "airbag_inflator",
+      "label": "Right Curtain Airbag Inflator",
+      "points": [
+        { "x": 350, "y": 364 },
+        { "x": 655, "y": 364 },
+        { "x": 655, "y": 382 },
+        { "x": 350, "y": 382 }
+      ],
+      "isoColor": "#FF0000"
+    },
+    {
+      "id": "mg-boron-a-r",
+      "type": "boron_steel",
+      "label": "Boron A-Pillar (Right)",
+      "points": [
+        { "x": 292, "y": 398 },
+        { "x": 320, "y": 398 },
+        { "x": 320, "y": 430 },
+        { "x": 292, "y": 430 }
+      ],
+      "isoColor": "#008080"
+    },
+    {
+      "id": "mg-boron-b-r",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar (Right)",
+      "points": [
+        { "x": 486, "y": 398 },
+        { "x": 514, "y": 398 },
+        { "x": 514, "y": 430 },
+        { "x": 486, "y": 430 }
+      ],
+      "isoColor": "#008080"
+    },
+    {
+      "id": "mg-boron-b-l",
+      "type": "boron_steel",
+      "label": "Boron B-Pillar (Left)",
+      "points": [
+        { "x": 486, "y": 70 },
+        { "x": 514, "y": 70 },
+        { "x": 514, "y": 102 },
+        { "x": 486, "y": 102 }
+      ],
+      "isoColor": "#008080"
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "mg-shutoff-1",
+      "priority": 1,
+      "label": "Front 12V Negative Disconnect",
+      "actionShort": "Disconnect 12V negative terminal under front bonnet",
+      "accessZone": "front",
+      "position": { "x": 145, "y": 150 },
+      "waitSeconds": 300
+    },
+    {
+      "id": "mg-shutoff-2",
+      "priority": 2,
+      "label": "Manual Service Disconnect (Right Rear Seat)",
+      "actionShort": "Pull orange MSD plug under right rear seat",
+      "accessZone": "right",
+      "position": { "x": 595, "y": 335 },
+      "waitSeconds": 300
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "mg-cut-r-a",
+      "pillarName": "Right A-Pillar (Boron)",
+      "start": { "x": 305, "y": 402 },
+      "end": { "x": 305, "y": 428 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["mg-boron-a-r", "mg-inflator-r"]
+    },
+    {
+      "id": "mg-cut-r-b",
+      "pillarName": "Right B-Pillar (Boron)",
+      "start": { "x": 500, "y": 402 },
+      "end": { "x": 500, "y": 428 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["mg-boron-b-r"]
+    },
+    {
+      "id": "mg-cut-l-a",
+      "pillarName": "Left A-Pillar",
+      "start": { "x": 305, "y": 72 },
+      "end": { "x": 305, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["mg-inflator-l"]
+    },
+    {
+      "id": "mg-cut-l-b",
+      "pillarName": "Left B-Pillar (Boron)",
+      "start": { "x": 500, "y": 72 },
+      "end": { "x": 500, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["mg-boron-b-l"]
+    },
+    {
+      "id": "mg-roof-a-l",
+      "pillarName": "Roof Rail Left A-Pillar",
+      "start": { "x": 315, "y": 74 },
+      "end": { "x": 315, "y": 96 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["mg-inflator-l"]
+    },
+    {
+      "id": "mg-roof-a-r",
+      "pillarName": "Roof Rail Right A-Pillar",
+      "start": { "x": 315, "y": 404 },
+      "end": { "x": 315, "y": 426 },
+      "steelGrade": "boron",
+      "accessZone": "roof",
+      "nearbyHazards": ["mg-boron-a-r"]
+    },
+    {
+      "id": "mg-roof-c-l",
+      "pillarName": "Roof Rail Left C-Pillar",
+      "start": { "x": 685, "y": 74 },
+      "end": { "x": 685, "y": 96 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["mg-inflator-l"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "mg-right-side",
+      "name": "Right Driver-Side Boron Extraction",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["mg-cut-r-a", "mg-cut-r-b"],
+      "spokenSummary": {
+        "en": "403V pack under floor. Cut right A and B pillars.",
+        "hi": "403 वोल्ट बैटरी। दायां ए और बी पिलर काटें।",
+        "ml": "403 വോൾട്ട് ബാറ്ററി. വലത് എ, ബി പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "mg-left-side",
+      "name": "Left Passenger-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["mg-cut-l-a", "mg-cut-l-b"],
+      "spokenSummary": {
+        "en": "Open left side clear of HV pack: cut left A, B.",
+        "hi": "बैटरी से बचकर बायां ए और बी पिलर काटें।",
+        "ml": "ബാറ്ററി ഒഴിവാക്കി ഇടത് എ, ബി പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "mg-roof-flap",
+      "name": "ISO 17840 3-Cut Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["mg-roof-a-l", "mg-roof-a-r", "mg-roof-c-l"],
+      "spokenSummary": {
+        "en": "Flap roof: cut both A-pillars and left C-pillar.",
+        "hi": "छत खोलें: दोनों ए-पिलर और बायां सी-पिलर काटें।",
+        "ml": "റൂഫ് തുറക്കുക: ഇരു എ-പില്ലറുകളും ഇടത് സിയും മുറിക്കുക."
+      }
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "id": "retrofit_cng_fallback",
+  "name": "Local CNG Kit / Unlisted Wreck",
+  "brand": "Conservative Fallback",
+  "fuelType": "RETROFIT_FALLBACK",
+  "yearRange": "Any",
+  "sourceNote": "Conservative no-cut envelope for unverified Indian aftermarket CNG kits or unlisted vehicles",
+  "qrCodes": ["SXR-RETROFIT", "UP-16-RETRO-99", "SXR-FALLBACK"],
+  "prdVentDirection": "rear_up",
+  "hazards": [
+    {
+      "id": "retro-boot",
+      "type": "cng_tank",
+      "label": "UNVERIFIED BOOT CNG ENVELOPE — DO NOT CUT",
+      "points": [
+        { "x": 730, "y": 120 },
+        { "x": 910, "y": 120 },
+        { "x": 910, "y": 380 },
+        { "x": 730, "y": 380 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "retro-tunnel",
+      "type": "cng_line",
+      "label": "UNVERIFIED UNDERBODY FUEL LINE — DO NOT CUT",
+      "points": [
+        { "x": 240, "y": 225 },
+        { "x": 760, "y": 225 },
+        { "x": 760, "y": 275 },
+        { "x": 240, "y": 275 }
+      ],
+      "isoColor": "#00B050"
+    },
+    {
+      "id": "retro-firewall",
+      "type": "cng_line",
+      "label": "UNVERIFIED FIREWALL ROUTING — DO NOT CUT",
+      "points": [
+        { "x": 160, "y": 140 },
+        { "x": 260, "y": 140 },
+        { "x": 260, "y": 360 },
+        { "x": 160, "y": 360 }
+      ],
+      "isoColor": "#00B050"
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "retro-shutoff-1",
+      "priority": 1,
+      "label": "Check Boot for Aftermarket Cylinder Valve",
+      "actionShort": "Close aftermarket boot CNG valve clockwise if reachable",
+      "accessZone": "rear",
+      "position": { "x": 805, "y": 250 },
+      "waitSeconds": 0
+    },
+    {
+      "id": "retro-shutoff-2",
+      "priority": 2,
+      "label": "Disconnect Front 12V Battery Negative",
+      "actionShort": "Disconnect 12V negative terminal under front bonnet",
+      "accessZone": "front",
+      "position": { "x": 142, "y": 150 },
+      "waitSeconds": 60
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "rf-roof-a-r",
+      "pillarName": "Upper Right A-Pillar (Roof Rail)",
+      "start": { "x": 315, "y": 404 },
+      "end": { "x": 315, "y": 426 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["retro-firewall"]
+    },
+    {
+      "id": "rf-roof-a-l",
+      "pillarName": "Upper Left A-Pillar (Roof Rail)",
+      "start": { "x": 315, "y": 74 },
+      "end": { "x": 315, "y": 96 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["retro-firewall"]
+    },
+    {
+      "id": "rf-roof-b-r",
+      "pillarName": "Upper Right B-Pillar (Roof Rail)",
+      "start": { "x": 500, "y": 404 },
+      "end": { "x": 500, "y": 426 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["retro-tunnel"]
+    },
+    {
+      "id": "rf-high-r-a",
+      "pillarName": "High Right A-Pillar",
+      "start": { "x": 305, "y": 402 },
+      "end": { "x": 305, "y": 428 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["retro-firewall"]
+    },
+    {
+      "id": "rf-high-r-b",
+      "pillarName": "High Right B-Pillar",
+      "start": { "x": 500, "y": 402 },
+      "end": { "x": 500, "y": 428 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["retro-tunnel"]
+    },
+    {
+      "id": "rf-high-l-a",
+      "pillarName": "High Left A-Pillar",
+      "start": { "x": 305, "y": 72 },
+      "end": { "x": 305, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["retro-firewall"]
+    },
+    {
+      "id": "rf-high-l-b",
+      "pillarName": "High Left B-Pillar",
+      "start": { "x": 500, "y": 72 },
+      "end": { "x": 500, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["retro-tunnel"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "rf-upper-roof-flap",
+      "name": "Conservative Upper-Pillar Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["rf-roof-a-r", "rf-roof-a-l", "rf-roof-b-r"],
+      "spokenSummary": {
+        "en": "Unverified CNG kit. Cut upper roof pillars only.",
+        "hi": "लोकल सीएनजी किट। केवल ऊपरी छत पिलर काटें।",
+        "ml": "ലോക്കൽ സിഎൻജി കിറ്റ്. മുകളിലെ റൂഫ് പില്ലറുകൾ മാത്രം മുറിക്കുക."
+      }
+    },
+    {
+      "id": "rf-high-right-pillars",
+      "name": "High Right-Side Pillar Access (Avoid Floor & Boot)",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["rf-high-r-a", "rf-high-r-b"],
+      "spokenSummary": {
+        "en": "Avoid boot and floor. Cut high right A, B.",
+        "hi": "डिग्गी और फर्श न काटें। ऊपरी दायां ए, बी काटें।",
+        "ml": "ബൂട്ടും തറയും ഒഴിവാക്കുക. മുകളിലെ വലത് എ, ബി മുറിക്കുക."
+      }
+    },
+    {
+      "id": "rf-high-left-pillars",
+      "name": "High Left-Side Pillar Access (Avoid Floor & Boot)",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["rf-high-l-a", "rf-high-l-b"],
+      "spokenSummary": {
+        "en": "Avoid boot and floor. Cut high left A, B.",
+        "hi": "डिग्गी और फर्श न काटें। ऊपरी बायां ए, बी काटें।",
+        "ml": "ബൂട്ടും തറയും ഒഴിവാക്കുക. മുകളിലെ ഇടത് എ, ബി മുറിക്കുക."
+      }
+    }
+  ]
+}

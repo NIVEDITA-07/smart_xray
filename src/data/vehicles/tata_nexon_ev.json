@@ -1,0 +1,246 @@
+{
+  "id": "tata_nexon_ev",
+  "name": "Tata Nexon EV",
+  "brand": "Tata Motors",
+  "fuelType": "EV",
+  "yearRange": "2020–2026",
+  "sourceNote": "ISO 17840 aligned EV SUV architecture (underfloor HV pack + dual LV/HV isolation)",
+  "qrCodes": ["SXR-NEXON-EV", "KL-07-EV-2026", "TATA-NEXON-EV"],
+  "prdVentDirection": "none",
+  "hazards": [
+    {
+      "id": "nexon-hv-pack",
+      "type": "hv_battery",
+      "label": "320V–400V Underfloor HV Battery Pack",
+      "points": [
+        { "x": 330, "y": 155 },
+        { "x": 670, "y": 155 },
+        { "x": 670, "y": 345 },
+        { "x": 330, "y": 345 }
+      ],
+      "isoColor": "#FFA500"
+    },
+    {
+      "id": "nexon-hv-cable",
+      "type": "hv_cable",
+      "label": "Orange HV Cable Run to Front Motor Bay",
+      "points": [
+        { "x": 155, "y": 228 },
+        { "x": 335, "y": 228 },
+        { "x": 335, "y": 272 },
+        { "x": 155, "y": 272 }
+      ],
+      "isoColor": "#FFA500"
+    },
+    {
+      "id": "nexon-lv-batt",
+      "type": "lv_battery",
+      "label": "12V Auxiliary Battery (Front Left)",
+      "points": [
+        { "x": 105, "y": 115 },
+        { "x": 180, "y": 115 },
+        { "x": 180, "y": 180 },
+        { "x": 105, "y": 180 }
+      ],
+      "isoColor": "#FFFF00"
+    },
+    {
+      "id": "nexon-inflator-l",
+      "type": "airbag_inflator",
+      "label": "Left Curtain Airbag Inflator (Roof Rail)",
+      "points": [
+        { "x": 350, "y": 118 },
+        { "x": 655, "y": 118 },
+        { "x": 655, "y": 136 },
+        { "x": 350, "y": 136 }
+      ],
+      "isoColor": "#FF0000"
+    },
+    {
+      "id": "nexon-inflator-r",
+      "type": "airbag_inflator",
+      "label": "Right Curtain Airbag Inflator (Roof Rail)",
+      "points": [
+        { "x": 350, "y": 364 },
+        { "x": 655, "y": 364 },
+        { "x": 655, "y": 382 },
+        { "x": 350, "y": 382 }
+      ],
+      "isoColor": "#FF0000"
+    },
+    {
+      "id": "nexon-pretensioner-l",
+      "type": "pretensioner",
+      "label": "Left Seatbelt Pretensioner (B-Pillar Base)",
+      "points": [
+        { "x": 490, "y": 138 },
+        { "x": 512, "y": 138 },
+        { "x": 512, "y": 154 },
+        { "x": 490, "y": 154 }
+      ],
+      "isoColor": "#982B8F"
+    },
+    {
+      "id": "nexon-pretensioner-r",
+      "type": "pretensioner",
+      "label": "Right Seatbelt Pretensioner (B-Pillar Base)",
+      "points": [
+        { "x": 490, "y": 346 },
+        { "x": 512, "y": 346 },
+        { "x": 512, "y": 362 },
+        { "x": 490, "y": 362 }
+      ],
+      "isoColor": "#982B8F"
+    },
+    {
+      "id": "nexon-boron-b-l",
+      "type": "boron_steel",
+      "label": "Boron Ultra-High-Strength B-Pillar (Left)",
+      "points": [
+        { "x": 486, "y": 70 },
+        { "x": 514, "y": 70 },
+        { "x": 514, "y": 102 },
+        { "x": 486, "y": 102 }
+      ],
+      "isoColor": "#008080"
+    },
+    {
+      "id": "nexon-boron-b-r",
+      "type": "boron_steel",
+      "label": "Boron Ultra-High-Strength B-Pillar (Right)",
+      "points": [
+        { "x": 486, "y": 398 },
+        { "x": 514, "y": 398 },
+        { "x": 514, "y": 430 },
+        { "x": 486, "y": 430 }
+      ],
+      "isoColor": "#008080"
+    }
+  ],
+  "shutoffs": [
+    {
+      "id": "nexon-shutoff-1",
+      "priority": 1,
+      "label": "Under-Bonnet 12V Rescue Cut Loop",
+      "actionShort": "Cut yellow 12V rescue loop under bonnet",
+      "accessZone": "front",
+      "position": { "x": 145, "y": 148 },
+      "waitSeconds": 300
+    },
+    {
+      "id": "nexon-shutoff-2",
+      "priority": 2,
+      "label": "Rear Boot HV Service Disconnect",
+      "actionShort": "Pull orange HV service disconnect in rear boot",
+      "accessZone": "rear",
+      "position": { "x": 815, "y": 250 },
+      "waitSeconds": 300
+    }
+  ],
+  "cutLines": [
+    {
+      "id": "nexon-cut-r-a",
+      "pillarName": "Right A-Pillar (Outer)",
+      "start": { "x": 305, "y": 402 },
+      "end": { "x": 305, "y": 428 },
+      "steelGrade": "high_strength",
+      "accessZone": "right",
+      "nearbyHazards": ["nexon-inflator-r"]
+    },
+    {
+      "id": "nexon-cut-r-b",
+      "pillarName": "Right B-Pillar (Boron)",
+      "start": { "x": 500, "y": 402 },
+      "end": { "x": 500, "y": 428 },
+      "steelGrade": "boron",
+      "accessZone": "right",
+      "nearbyHazards": ["nexon-boron-b-r", "nexon-pretensioner-r"]
+    },
+    {
+      "id": "nexon-cut-l-a",
+      "pillarName": "Left A-Pillar (Outer)",
+      "start": { "x": 305, "y": 72 },
+      "end": { "x": 305, "y": 98 },
+      "steelGrade": "high_strength",
+      "accessZone": "left",
+      "nearbyHazards": ["nexon-inflator-l"]
+    },
+    {
+      "id": "nexon-cut-l-b",
+      "pillarName": "Left B-Pillar (Boron)",
+      "start": { "x": 500, "y": 72 },
+      "end": { "x": 500, "y": 98 },
+      "steelGrade": "boron",
+      "accessZone": "left",
+      "nearbyHazards": ["nexon-boron-b-l", "nexon-pretensioner-l"]
+    },
+    {
+      "id": "nexon-roof-a-r",
+      "pillarName": "Roof Rail Right A-Pillar",
+      "start": { "x": 315, "y": 404 },
+      "end": { "x": 315, "y": 426 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["nexon-inflator-r"]
+    },
+    {
+      "id": "nexon-roof-a-l",
+      "pillarName": "Roof Rail Left A-Pillar",
+      "start": { "x": 315, "y": 74 },
+      "end": { "x": 315, "y": 96 },
+      "steelGrade": "high_strength",
+      "accessZone": "roof",
+      "nearbyHazards": ["nexon-inflator-l"]
+    },
+    {
+      "id": "nexon-roof-c-r",
+      "pillarName": "Roof Rail Right C-Pillar",
+      "start": { "x": 685, "y": 404 },
+      "end": { "x": 685, "y": 426 },
+      "steelGrade": "mild",
+      "accessZone": "roof",
+      "nearbyHazards": ["nexon-inflator-r"]
+    }
+  ],
+  "maneuvers": [
+    {
+      "id": "nexon-right-tunnel",
+      "name": "Right Driver-Side B-Pillar Tunnel",
+      "targetSeats": ["driver_rhd", "rear_right"],
+      "requiredZonesClear": ["right"],
+      "blockedOnOrientations": ["side_right", "inverted"],
+      "cutSequence": ["nexon-cut-r-a", "nexon-cut-r-b"],
+      "spokenSummary": {
+        "en": "Cut right A-pillar and B-pillar above HV pack.",
+        "hi": "बैटरी से ऊपर दायां ए और बी पिलर काटें।",
+        "ml": "ബാറ്ററിക്ക് മുകളിൽ വലത് എ, ബി പില്ലറുകൾ മുറിക്കുക."
+      }
+    },
+    {
+      "id": "nexon-left-opposite",
+      "name": "Left Passenger-Side Opposite Access",
+      "targetSeats": ["front_pass", "rear_left", "driver_rhd"],
+      "requiredZonesClear": ["left"],
+      "blockedOnOrientations": ["side_left", "inverted"],
+      "cutSequence": ["nexon-cut-l-a", "nexon-cut-l-b"],
+      "spokenSummary": {
+        "en": "Cut left A-pillar and B-pillar for opposite extraction.",
+        "hi": "विपरीत निकासी के लिए बायां ए और बी पिलर काटें।",
+        "ml": "ഇടത് എ, ബി പില്ലറുകൾ മുറിച്ച് രക്ഷപ്പെടുത്തുക."
+      }
+    },
+    {
+      "id": "nexon-roof-flap",
+      "name": "3-Cut Upper Roof Flap",
+      "targetSeats": ["driver_rhd", "front_pass", "rear_left", "rear_right"],
+      "requiredZonesClear": ["roof"],
+      "blockedOnOrientations": ["inverted"],
+      "cutSequence": ["nexon-roof-a-r", "nexon-roof-a-l", "nexon-roof-c-r"],
+      "spokenSummary": {
+        "en": "Flap roof: cut both A-pillars and right C-pillar.",
+        "hi": "छत खोलें: दोनों ए-पिलर और दायां सी-पिलर काटें।",
+        "ml": "റൂഫ് തുറക്കുക: ഇരു എ-പില്ലറുകളും വലത് സി-പില്ലറും മുറിക്കുക."
+      }
+    }
+  ]
+}

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart X-Ray — Printable Offline Rescue QR Sheet (ISO 17840)</title>
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --ink: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      }
+
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid #0f172a;
+      }
+
+      .title-block h1 {
+        margin: 0;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+
+      .title-block p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        appearance: none;
+        border: 1.5px solid #0f172a;
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 9px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      button.active,
+      button.primary {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--card);
+        border: 2px solid #0f172a;
+        border-radius: 12px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        break-inside: avoid;
+      }
+
+      .qr-wrap {
+        flex: 0 0 154px;
+        width: 154px;
+        height: 154px;
+        background: #ffffff;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .qr-wrap svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        shape-rendering: crispEdges;
+      }
+
+      .meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 3px 8px;
+        border-radius: 999px;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .badge-ev {
+        background: #d97706;
+      }
+
+      .badge-cng {
+        background: #15803d;
+      }
+
+      .badge-boron {
+        background: #0f766e;
+      }
+
+      .badge-retro {
+        background: #dc2626;
+      }
+
+      .meta h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+        line-height: 1.2;
+      }
+
+      .meta .sub {
+        margin: 0 0 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .code-box {
+        background: #f1f5f9;
+        border: 1px dashed #64748b;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .code-box strong {
+        color: #0f172a;
+      }
+
+      .water-rule {
+        margin-top: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .rule-water {
+        color: #b45309;
+      }
+
+      .rule-nowater {
+        color: #b91c1c;
+      }
+
+      .rule-foam {
+        color: #0f766e;
+      }
+
+      footer {
+        margin-top: 18px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 4px;
+        vertical-align: -1px;
+      }
+
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+
+        .controls {
+          display: none;
+        }
+
+        .card {
+          box-shadow: none;
+          page-break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="title-block">
+          <h1>Smart X-Ray — Printable Offline Rescue QR Sheet</h1>
+          <p>
+            100% Offline ISO/IEC 18004 QR Stickers (Zero Network Required) • IIT Madras CoERS Road Safety 2027
+          </p>
+        </div>
+        <div class="controls">
+          <button id="btn-qr" class="active" type="button">Encode Rescue QR ID</button>
+          <button id="btn-plate" type="button">Encode Demo Plate</button>
+          <button id="btn-print" class="primary" type="button">Print A4 Sheet</button>
+        </div>
+      </header>
+
+      <main id="qr-grid" class="grid"></main>
+
+      <footer>
+        <div class="legend">
+          <strong>ISO 17840-1:</strong>
+          <span><i class="dot" style="background: #ffa500"></i>HV Battery/Cable</span>
+          <span><i class="dot" style="background: #00b050"></i>CNG Tank/Line</span>
+          <span><i class="dot" style="background: #008080"></i>Boron Steel</span>
+          <span><i class="dot" style="background: #ff0000"></i>Airbag Inflator</span>
+          <span><i class="dot" style="background: #982b8f"></i>Pretensioner</span>
+          <span><i class="dot" style="background: #ffff00; border: 1px solid #94a3b8"></i>12V LV</span>
+        </div>
+        <div>Scan with Smart X-Ray PWA in Airplane Mode • Hold 15–25 cm from camera</div>
+      </footer>
+    </div>
+
+    <script>
+      /**
+       * Minimal self-contained ISO/IEC 18004 QR Code Version 2-M encoder (25x25,
+       * 28 data bytes, 16 Reed-Solomon EC bytes over GF(256) poly 0x11D, 8-mask scoring).
+       * Runs 100% offline with zero external dependencies.
+       */
+      (function () {
+        const SIZE = 25;
+        const DATA_CW = 28;
+        const EC_CW = 16;
+
+        // Build GF(256) log/antilog tables (primitive polynomial 0x11D)
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(degree) {
+          let poly = [1];
+          for (let i = 0; i < degree; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const factor = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsRemainder(data, ecLen) {
+          const gen = rsGeneratorPoly(ecLen);
+          const msg = data.concat(new Array(ecLen).fill(0));
+          for (let i = 0; i < data.length; i++) {
+            const coef = msg[i];
+            if (coef !== 0) {
+              for (let j = 0; j < gen.length; j++) {
+                msg[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return msg.slice(data.length);
+        }
+
+        function encodeByteData(text) {
+          const bytes = Array.from(new TextEncoder().encode(text));
+          if (bytes.length > 26) {
+            throw new Error('QR payload exceeds Version 2-M capacity (26 bytes)');
+          }
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+          };
+
+          // Mode: Byte (0100), Character count (8 bits for V1-V9)
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, 8);
+          for (const b of bytes) pushBits(b, 8);
+
+          // Terminator up to 4 zero bits
+          const maxBits = DATA_CW * 8;
+          const term = Math.min(4, maxBits - bits.length);
+          pushBits(0, term);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const codewords = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let v = 0;
+            for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+            codewords.push(v);
+          }
+
+          // Pad bytes 0xEC, 0x11 alternating
+          const pads = [0xec, 0x11];
+          let p = 0;
+          while (codewords.length < DATA_CW) {
+            codewords.push(pads[p++ & 1]);
+          }
+
+          const ec = rsRemainder(codewords, EC_CW);
+          return codewords.concat(ec);
+        }
+
+        function formatBits(mask) {
+          // EC Level M = 00
+          const data = (0b00 << 3) | mask;
+          let rem = data << 10;
+          const poly = 0x537;
+          for (let i = 14; i >= 10; i--) {
+            if ((rem >> i) & 1) rem ^= poly << (i - 10);
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        }
+
+        function createBaseMatrix() {
+          const m = Array.from({ length: SIZE }, () => new Int8Array(SIZE));
+          const isFn = Array.from({ length: SIZE }, () => new Uint8Array(SIZE));
+
+          const setFn = (r, c, val) => {
+            if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+            m[r][c] = val ? 1 : 0;
+            isFn[r][c] = 1;
+          };
+
+          const drawFinder = (top, left) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const rr = top + r;
+                const cc = left + c;
+                if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+                const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                const inPattern = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                setFn(rr, cc, inPattern && (onBorder || inCore));
+              }
+            }
+          };
+
+          drawFinder(0, 0);
+          drawFinder(0, SIZE - 7);
+          drawFinder(SIZE - 7, 0);
+
+          // Version 2 alignment pattern centered at (18, 18)
+          for (let r = -2; r <= 2; r++) {
+            for (let c = -2; c <= 2; c++) {
+              const dist = Math.max(Math.abs(r), Math.abs(c));
+              setFn(18 + r, 18 + c, dist === 2 || dist === 0);
+            }
+          }
+
+          // Timing patterns
+          for (let i = 8; i < SIZE - 8; i++) {
+            setFn(6, i, (i & 1) === 0);
+            setFn(i, 6, (i & 1) === 0);
+          }
+
+          // Reserve format info strips
+          for (let i = 0; i <= 8; i++) {
+            if (i !== 6) {
+              setFn(8, i, 0);
+              setFn(i, 8, 0);
+            }
+          }
+          for (let i = 0; i < 8; i++) setFn(8, SIZE - 1 - i, 0);
+          for (let i = 0; i < 7; i++) setFn(SIZE - 1 - i, 8, 0);
+
+          // Dark module at (4*V + 9, 8) = (17, 8)
+          setFn(17, 8, 1);
+
+          return { m, isFn };
+        }
+
+        function placeCodewords(m, isFn, codewords) {
+          const bits = [];
+          for (const cw of codewords) {
+            for (let i = 7; i >= 0; i--) bits.push((cw >> i) & 1);
+          }
+          let bitIdx = 0;
+          let upward = true;
+          for (let col = SIZE - 1; col >= 1; col -= 2) {
+            if (col === 6) col--;
+            for (let step = 0; step < SIZE; step++) {
+              const row = upward ? SIZE - 1 - step : step;
+              for (let dc = 0; dc < 2; dc++) {
+                const c = col - dc;
+                if (!isFn[row][c]) {
+                  m[row][c] = bitIdx < bits.length ? bits[bitIdx++] : 0;
+                }
+              }
+            }
+            upward = !upward;
+          }
+        }
+
+        function maskCondition(mask, r, c) {
+          switch (mask) {
+            case 0: return (r + c) % 2 === 0;
+            case 1: return r % 2 === 0;
+            case 2: return c % 3 === 0;
+            case 3: return (r + c) % 3 === 0;
+            case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+            case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+            case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+            case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+            default: return false;
+          }
+        }
+
+        function writeFormat(m, mask) {
+          const fmt = formatBits(mask);
+          const bit = (i) => (fmt >> i) & 1;
+
+          // Copy 1 around top-left finder
+          const tlRow = [8, 8, 8, 8, 8, 8, 8, 8, 7, 5, 4, 3, 2, 1, 0];
+          const tlCol = [0, 1, 2, 3, 4, 5, 7, 8, 8, 8, 8, 8, 8, 8, 8];
+          for (let i = 0; i < 15; i++) {
+            m[tlRow[i]][tlCol[i]] = bit(14 - i);
+          }
+
+          // Copy 2 split between bottom-left and top-right
+          for (let i = 0; i < 7; i++) {
+            m[SIZE - 1 - i][8] = bit(14 - i);
+          }
+          for (let i = 7; i < 15; i++) {
+            m[8][SIZE - 15 + i] = bit(14 - i);
+          }
+        }
+
+        function penaltyScore(m) {
+          let score = 0;
+          // Rule 1: adjacent runs >= 5
+          for (let r = 0; r < SIZE; r++) {
+            let run = 1;
+            for (let c = 1; c < SIZE; c++) {
+              if (m[r][c] === m[r][c - 1]) {
+                run++;
+                if (run === 5) score += 3;
+                else if (run > 5) score += 1;
+              } else run = 1;
+            }
+          }
+          for (let c = 0; c < SIZE; c++) {
+            let run = 1;
+            for (let r = 1; r < SIZE; r++) {
+              if (m[r][c] === m[r - 1][c]) {
+                run++;
+                if (run === 5) score += 3;
+                else if (run > 5) score += 1;
+              } else run = 1;
+            }
+          }
+          // Rule 2: 2x2 blocks
+          for (let r = 0; r < SIZE - 1; r++) {
+            for (let c = 0; c < SIZE - 1; c++) {
+              const v = m[r][c];
+              if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) {
+                score += 3;
+              }
+            }
+          }
+          // Rule 4: dark ratio balance
+          let dark = 0;
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) dark += m[r][c];
+          }
+          const pct = (dark * 100) / (SIZE * SIZE);
+          score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+          return score;
+        }
+
+        function makeQrSvg(text) {
+          const codewords = encodeByteData(text);
+          const { m: base, isFn } = createBaseMatrix();
+          placeCodewords(base, isFn, codewords);
+
+          let bestMatrix = null;
+          let bestScore = Infinity;
+
+          for (let mask = 0; mask < 8; mask++) {
+            const candidate = base.map((row) => Int8Array.from(row));
+            for (let r = 0; r < SIZE; r++) {
+              for (let c = 0; c < SIZE; c++) {
+                if (!isFn[r][c] && maskCondition(mask, r, c)) {
+                  candidate[r][c] ^= 1;
+                }
+              }
+            }
+            writeFormat(candidate, mask);
+            const s = penaltyScore(candidate);
+            if (s < bestScore) {
+              bestScore = s;
+              bestMatrix = candidate;
+            }
+          }
+
+          const quiet = 4;
+          const total = SIZE + quiet * 2;
+          let pathD = '';
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (bestMatrix[r][c]) {
+                pathD += `M${c + quiet},${r + quiet}h1v1h-1z`;
+              }
+            }
+          }
+
+          return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" role="img" aria-label="QR Code ${text}">
+            <rect width="${total}" height="${total}" fill="#ffffff"/>
+            <path d="${pathD}" fill="#000000"/>
+          </svg>`;
+        }
+
+        const CARDS = [
+          {
+            id: 'tata_nexon_ev',
+            name: 'Tata Nexon EV',
+            subtitle: 'Underfloor 400V HV Pack • Boron B-Pillars',
+            fuelLabel: 'EV • 400V HV',
+            badgeClass: 'badge-ev',
+            qrCode: 'SXR-NEXON-EV',
+            plate: 'KL-07-EV-2026',
+            waterRule: 'FIRE: CONTINUOUS LARGE WATER (30M)',
+            ruleClass: 'rule-water',
+          },
+          {
+            id: 'maruti_wagonr_scng',
+            name: 'Maruti WagonR S-CNG',
+            subtitle: '200-Bar Boot Cylinder • LH Manual Valve',
+            fuelLabel: 'FACTORY S-CNG',
+            badgeClass: 'badge-cng',
+            qrCode: 'SXR-WAGONR-CNG',
+            plate: 'MH-12-CNG-4410',
+            waterRule: 'FIRE: DO NOT SPRAY WATER ON CYLINDER (100M)',
+            ruleClass: 'rule-nowater',
+          },
+          {
+            id: 'tata_punch_icng',
+            name: 'Tata Punch iCNG',
+            subtitle: 'Hidden Twin Under-Floor CNG Cylinders',
+            fuelLabel: 'TWIN-CYLINDER iCNG',
+            badgeClass: 'badge-cng',
+            qrCode: 'SXR-PUNCH-ICNG',
+            plate: 'TN-09-ICNG-88',
+            waterRule: 'FIRE: DO NOT SPRAY WATER ON CYLINDER (100M)',
+            ruleClass: 'rule-nowater',
+          },
+          {
+            id: 'mg_zs_iso',
+            name: 'MG ZS EV (ISO 17840 Ref)',
+            subtitle: '403.2V Pack • Right-Rear-Seat MSD Plug',
+            fuelLabel: 'EV • ISO 17840',
+            badgeClass: 'badge-ev',
+            qrCode: 'SXR-MG-ZS',
+            plate: 'KA-01-MG-4032',
+            waterRule: 'FIRE: CONTINUOUS LARGE WATER (30M)',
+            ruleClass: 'rule-water',
+          },
+          {
+            id: 'mahindra_xuv700_suv',
+            name: 'Mahindra XUV700',
+            subtitle: '6-Airbag Curtain Rails • Boron A/B Pillars',
+            fuelLabel: 'PETROL • BORON SUV',
+            badgeClass: 'badge-boron',
+            qrCode: 'SXR-XUV700',
+            plate: 'DL-04-XUV-700',
+            waterRule: 'FIRE: STANDARD AFFF FOAM (20M)',
+            ruleClass: 'rule-foam',
+          },
+          {
+            id: 'retrofit_cng_fallback',
+            name: 'Local CNG Kit / Unlisted Wreck',
+            subtitle: 'Conservative Boot + Underbody + Firewall No-Cut',
+            fuelLabel: 'RETROFIT FALLBACK',
+            badgeClass: 'badge-retro',
+            qrCode: 'SXR-RETROFIT',
+            plate: 'UP-16-RETRO-99',
+            waterRule: 'FIRE: DO NOT SPRAY WATER ON CYLINDER (100M)',
+            ruleClass: 'rule-nowater',
+          },
+        ];
+
+        let mode = 'qr';
+        const grid = document.getElementById('qr-grid');
+        const btnQr = document.getElementById('btn-qr');
+        const btnPlate = document.getElementById('btn-plate');
+        const btnPrint = document.getElementById('btn-print');
+
+        function render() {
+          grid.innerHTML = CARDS.map((card) => {
+            const payload = mode === 'qr' ? card.qrCode : card.plate;
+            return `
+              <article class="card">
+                <div class="qr-wrap">${makeQrSvg(payload)}</div>
+                <div class="meta">
+                  <span class="badge ${card.badgeClass}">${card.fuelLabel}</span>
+                  <h2>${card.name}</h2>
+                  <p class="sub">${card.subtitle}</p>
+                  <div class="code-box">
+                    <div>QR Payload: <strong>${payload}</strong></div>
+                    <div>Demo Plate: <strong>${card.plate}</strong></div>
+                  </div>
+                  <div class="water-rule ${card.ruleClass}">${card.waterRule}</div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+
+        btnQr.addEventListener('click', () => {
+          mode = 'qr';
+          btnQr.classList.add('active');
+          btnPlate.classList.remove('active');
+          render();
+        });
+
+        btnPlate.addEventListener('click', () => {
+          mode = 'plate';
+          btnPlate.classList.add('active');
+          btnQr.classList.remove('active');
+          render();
+        });
+
+        btnPrint.addEventListener('click', () => window.print());
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
