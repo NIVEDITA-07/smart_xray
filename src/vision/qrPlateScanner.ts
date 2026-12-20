@@ -256,6 +256,19 @@ export function matchVehicleFromPlateOrQuery(
 }
 
 /**
+ * Detects whether a scanned QR code, plate, or query refers to a 2-wheeler or 3-wheeler
+ * so Smart X-Ray can immediately prompt the responder to scan 4-wheeler+ vehicles only.
+ */
+const TWO_OR_THREE_WHEELER_PATTERN =
+  /\b(2w|3w|2-?wheeler|3-?wheeler|two[\s-]?wheeler|three[\s-]?wheeler|bike|motorbike|motorcycle|scooter|scooty|moped|auto|autorickshaw|auto[\s-]?rickshaw|rickshaw|tuk[\s-]?tuk|activa|jupiter|splendor|pulsar|apache|enfield|bullet|classic350|duke|ktm|r15|access125|ather|olas1|ola[\s-]?s1|chetak|iqube|bajaj[\s-]?re|piaggio[\s-]?ape)\b/i;
+
+export function isTwoOrThreeWheelerInput(rawText: string): boolean {
+  const trimmed = rawText.trim();
+  if (!trimmed) return false;
+  return TWO_OR_THREE_WHEELER_PATTERN.test(trimmed);
+}
+
+/**
  * Frozen Integration Contract Export (consumed by Member 2's QrScannerModal & App.tsx).
  * Matches an offline Rescue QR code, Indian plate, or model keyword in <5 ms.
  */
@@ -288,8 +301,15 @@ export async function startQrScanner(
     await scanner.start(
       { facingMode: 'environment' },
       {
-        fps: 10,
-        qrbox: { width: 240, height: 240 },
+        fps: 8,
+        qrbox: { width: 220, height: 220 },
+        disableFlip: true,
+        videoConstraints: {
+          facingMode: 'environment',
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          frameRate: { ideal: 30 },
+        },
       },
       (decodedText: string) => {
         const now = Date.now();

@@ -81,6 +81,11 @@ export interface AppStrings {
   enterPlatePlaceholder: string;
   findVehicle: string;
   demoPlatesLabel: string;
+  fourWheelerOnlyTitle: string;
+  fourWheelerOnlyBody: string;
+  fourWheelerOnlyAck: string;
+  scannerTitle: string;
+  scannerSubtitle: string;
 
   // 108 Handoff Modal
   handoffTitle: string;
@@ -185,6 +190,12 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
     enterPlatePlaceholder: 'Enter plate (e.g. KL-07-EV-2026)',
     findVehicle: 'FIND',
     demoPlatesLabel: 'QUICK DEMO PLATES (OFFLINE)',
+    fourWheelerOnlyTitle: '4-Wheeler Vehicles Only',
+    fourWheelerOnlyBody:
+      'Smart X-Ray is built strictly for 4-wheeler+ enclosed cabins (cars, SUVs, vans, buses). 2-wheelers & 3-wheelers do not use hydraulic extrication — stabilize victim & call 108 directly.',
+    fourWheelerOnlyAck: 'GOT IT — SCAN 4-WHEELER',
+    scannerTitle: 'Scan Vehicle',
+    scannerSubtitle: 'Point at Rescue QR or 4-wheeler plate',
 
     handoffTitle: 'HANDOFF TO 108 AMBULANCE',
     goldenHourChecklist: 'Golden-Hour Extrication Checklist',
@@ -287,6 +298,12 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
     enterPlatePlaceholder: 'नंबर प्लेट लिखें (जैसे KL-07-EV-2026)',
     findVehicle: 'खोजें',
     demoPlatesLabel: 'डेमो नंबर प्लेट (ऑफ़लाइन)',
+    fourWheelerOnlyTitle: 'केवल 4-व्हीलर वाहनों के लिए',
+    fourWheelerOnlyBody:
+      'Smart X-Ray केवल 4-व्हीलर और बड़े वाहनों (कार, SUV, वैन, बस) के लिए है। 2-व्हीलर या 3-व्हीलर में हाइड्रोलिक कटिंग की जरूरत नहीं — घायल को स्थिर करें और 108 बुलाएं।',
+    fourWheelerOnlyAck: 'समझ गया — 4-व्हीलर स्कैन करें',
+    scannerTitle: 'वाहन स्कैन करें',
+    scannerSubtitle: 'QR या 4-व्हीलर नंबर प्लेट दिखाएं',
 
     handoffTitle: '108 एम्बुलेंस हैंडऑफ',
     goldenHourChecklist: 'गोल्डन-आवर बचाव चेकलिस्ट',
@@ -389,6 +406,12 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
     enterPlatePlaceholder: 'പ്ലേറ്റ് നൽകുക (ഉദാ: KL-07-EV-2026)',
     findVehicle: 'തിരയുക',
     demoPlatesLabel: 'ഡെമോ നമ്പർ പ്ലേറ്റുകൾ (ഓഫ്‌ലൈൻ)',
+    fourWheelerOnlyTitle: '4-വീലർ വാഹനങ്ങൾക്ക് മാത്രം',
+    fourWheelerOnlyBody:
+      'Smart X-Ray 4-വീലർ, വലിയ വാഹനങ്ങൾക്കായി (കാർ, SUV, വാൻ, ബസ്) മാത്രമുള്ളതാണ്. 2-വീലർ/3-വീലർ വാഹനങ്ങൾക്ക് ഹൈഡ്രോളിക് കട്ടിംഗ് ആവശ്യമില്ല — 108 ആംബുലൻസ് വിളിക്കുക.',
+    fourWheelerOnlyAck: 'മനസ്സിലായി — 4-വീലർ സ്കാൻ ചെയ്യുക',
+    scannerTitle: 'വാഹനം സ്കാൻ ചെയ്യുക',
+    scannerSubtitle: 'QR അല്ലെങ്കിൽ 4-വീലർ പ്ലേറ്റ് കാണിക്കുക',
 
     handoffTitle: '108 ആംബുലൻസ് കൈമാറ്റം',
     goldenHourChecklist: 'ഗോൾഡൻ-അവർ രക്ഷാ ചെക്ക്‌ലിസ്റ്റ്',
@@ -491,6 +514,12 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
     enterPlatePlaceholder: 'எண் தகடு உள்ளிடுக (எ.கா. KL-07-EV-2026)',
     findVehicle: 'தேடு',
     demoPlatesLabel: 'டெமோ எண் தகடுகள் (ஆஃப்லைன்)',
+    fourWheelerOnlyTitle: '4-சக்கர வாகனங்களுக்கு மட்டும்',
+    fourWheelerOnlyBody:
+      'Smart X-Ray 4-சக்கர மற்றும் பெரிய வாகனங்களுக்கு (கார், SUV, வேன், பேருந்து) மட்டுமே. 2-சக்கர / 3-சக்கர வாகனங்களுக்கு ஹைட்ராலிக் கட்டிங் தேவையில்லை — 108 அழைக்கவும்.',
+    fourWheelerOnlyAck: 'புரிந்தது — 4-சக்கர வாகனம் ஸ்கேன்',
+    scannerTitle: 'வாகனம் ஸ்கேன்',
+    scannerSubtitle: 'QR அல்லது 4-சக்கர எண் தகட்டை காட்டுக',
 
     handoffTitle: '108 ஆம்புலன்ஸ் ஒப்படைப்பு',
     goldenHourChecklist: 'கோல்டன்-அவர் மீட்பு பட்டியல்',
