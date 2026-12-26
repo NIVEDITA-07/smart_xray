@@ -181,7 +181,7 @@ npm run build        # Production PWA build with Workbox offline precache
 
 ## 7. Demo and Pitch Links
 
-- **Demo Video (Live Real-Vehicle Walkthrough):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1osRQ6KUjTKlOfv3Qvv3A9or-ptdOPpVE/view?usp=drivesdk)
+- **Demo Video (Live Real-Vehicle Walkthrough):** [Watch Demo Video on Google Drive][https://drive.google.com/file/d/1QKkUxadDWZmzbGD-8v9mZT86zXFowOQG/view?usp=drive_link](https://drive.google.com/file/d/1QKkUxadDWZmzbGD-8v9mZT86zXFowOQG/view?usp=drive_link)
 - **Pitch Deck (PDF):** [View Smart X-Ray Pitch Deck (`docs/Smart_X-Ray_Pitch_Deck.pdf`)](https://github.com/NIVEDITA-07/smart_xray/blob/main/docs/Smart_X-Ray_Pitch_Deck.pdf)
 - **Android APK (Recommended for Live Testing):** [SmartXRay-v1.0.apk (4.64 MB Direct Download)](https://github.com/NIVEDITA-07/smart_xray/raw/main/releases/SmartXRay-v1.0.apk)
 - **GitHub Repository:** https://github.com/NIVEDITA-07/smart_xray
@@ -196,3 +196,7 @@ npm run build        # Production PWA build with Workbox offline precache
 | **Member 2** | **Cockpit UI, Audio, PWA & Android APK Lead** | Minimal White Mode glove-friendly UI (`src/components/*`), interactive ISO 17840 / Traffic-Light SVG renderer (`XRayCanvas.tsx`), Opposite-Water diagrams (`FireBlastOverlay.tsx`), 4-language full UI i18n + native Android TTS & haptics (`src/audio/*`), animated splash/scan loader, 108 Handoff, Print Card, PWA & signed Android APK. |
 | **Member 3** | **Indian Fleet Data, Rescue QR & Field QA Lead** | 9 verified ISO 17840 hero vehicle blueprints, 8 shared Indian platform archetypes, 263-vehicle All-India catalog (`src/data/vehicles/*`), Tier 1/2/3 confidence classification, printable offline Rescue QR sheet (`public/qr-test/rescue-qr-sheet.html`), and Airplane-Mode field QA. |
 | **Member 4** | **Research, Documentation, Pitch & Demo Lead** | MoRTH / PIB / Bharat NCAP 2.0 policy research, Rule 02 failure-mode analysis, submission `README.md`, Pitch Deck design, and 2-minute live real-vehicle Demo Video production. |
+
+
+--------------
+> **Note on Demo Video vs. Latest Build UI:** The submitted demo video was recorded on the earlier UI build prior to commit `56956c4` and the updated APK. Opening the latest repository or APK shows the updated UI plus added safety hardening (fire-mode cut lockout, guaranteed voice suffix, deduplicated retrofit hazards, and strict plate prefix matching). Core extrication logic, the 263-model offline catalog, and Opposite-Water rules remain identical.
