@@ -363,7 +363,8 @@ describe('2. Full Safety Matrix Verification (384 Crash Scenarios — 0% Hazard 
               expect(plan.isConservativeFallback).toBe(true);
               const hazardIds = new Set(plan.effectiveHazards.map((h) => h.id));
               for (const retro of buildRetrofitCngHazards()) {
-                expect(hazardIds.has(retro.id)).toBe(true);
+                const shortAlias = retro.id.replace(/^retrofit-cng-/, 'retro-');
+                expect(hazardIds.has(retro.id) || hazardIds.has(shortAlias)).toBe(true);
               }
             }
 
@@ -767,5 +768,109 @@ describe('Real All-India Fleet Audit (263 Vehicles)', () => {
         }
       }
     }
+  });
+});
+
+describe('6. Safety Audit Regression Fixes', () => {
+  it('suspends all hydraulic cuts and maneuvers when fireOrLeakActive is true', () => {
+    const nexon = VEHICLES.find((v) => v.id === 'tata_nexon_ev')!;
+    const wagonr = VEHICLES.find((v) => v.id === 'maruti_wagonr_scng')!;
+
+    for (const vehicle of [nexon, wagonr]) {
+      const plan = solveExtricationPlan(vehicle, {
+        vehicleId: vehicle.id,
+        damagedZones: [],
+        orientation: 'upright',
+        trappedSeat: 'driver_rhd',
+        toolClass: 'heavy_hydraulic',
+        localCngRetrofitToggle: false,
+        fireOrLeakActive: true,
+      });
+
+      expect(plan.fireProtocol.active).toBe(true);
+      expect(plan.selectedManeuver).toBeNull();
+      expect(plan.orderedCuts).toHaveLength(0);
+      expect(plan.isConservativeFallback).toBe(true);
+      expect(
+        plan.safetyLocks.some((l) => l.includes('ACTIVE FIRE / LEAK LOCK')),
+      ).toBe(true);
+    }
+  });
+
+  it('never truncates Boron steel or Peel and peek warnings from spokenScript', () => {
+    const xuv = VEHICLES.find((v) => v.id === 'mahindra_xuv700_suv')!;
+    const plan = solveExtricationPlan(xuv, {
+      vehicleId: xuv.id,
+      damagedZones: [],
+      orientation: 'upright',
+      trappedSeat: 'driver_rhd',
+      toolClass: 'basic_cutter',
+      localCngRetrofitToggle: false,
+      fireOrLeakActive: false,
+    });
+
+    expect(plan.spokenScript.en).toContain('Boron steel, heavy cutter.');
+    expect(plan.spokenScript.en.endsWith('Peel and peek.')).toBe(true);
+    expect(wordCount(plan.spokenScript.en)).toBeLessThan(25);
+    expect(wordCount(plan.spokenScript.hi)).toBeLessThan(25);
+    expect(wordCount(plan.spokenScript.ml)).toBeLessThan(25);
+  });
+
+  it('does not inject duplicate retrofit hazard polygons on real RETROFIT_FALLBACK vehicle', () => {
+    const retro = VEHICLES.find((v) => v.id === 'retrofit_cng_fallback')!;
+    const plan = solveExtricationPlan(retro, {
+      vehicleId: retro.id,
+      damagedZones: [],
+      orientation: 'upright',
+      trappedSeat: 'driver_rhd',
+      toolClass: 'heavy_hydraulic',
+      localCngRetrofitToggle: true,
+      fireOrLeakActive: false,
+    });
+
+    const bootCount = plan.effectiveHazards.filter(
+      (h) => h.id === 'retro-boot' || h.id === 'retrofit-cng-boot',
+    ).length;
+    const tunnelCount = plan.effectiveHazards.filter(
+      (h) => h.id === 'retro-tunnel' || h.id === 'retrofit-cng-tunnel',
+    ).length;
+    const firewallCount = plan.effectiveHazards.filter(
+      (h) => h.id === 'retro-firewall' || h.id === 'retrofit-cng-firewall',
+    ).length;
+
+    expect(bootCount).toBe(1);
+    expect(tunnelCount).toBe(1);
+    expect(firewallCount).toBe(1);
+  });
+
+  it('rejects ambiguous 4-character RTO prefixes and aligns DEFAULT_DEMO_PLATES with real vehicles', () => {
+    expect(matchVehicleFromInput('KL07', VEHICLES)).toBeNull();
+    expect(matchVehicleFromInput('KL-07', VEHICLES)).toBeNull();
+    expect(matchVehicleFromInput('MH12', VEHICLES)).toBeNull();
+    expect(matchVehicleFromInput('TN09', VEHICLES)).toBeNull();
+
+    // Resolves real vehicle plates even when plateMap argument is omitted
+    expect(matchVehicleFromInput('DL-04-XUV-700', VEHICLES)?.id).toBe('mahindra_xuv700_suv');
+    expect(matchVehicleFromInput('KA-01-MG-4032', VEHICLES)?.id).toBe('mg_zs_iso');
+    expect(matchVehicleFromInput('UP-16-RETRO-99', VEHICLES)?.id).toBe('retrofit_cng_fallback');
+  });
+
+  it('surfaces ALTERNATE ACCESS warning in safetyLocks when trapped seat side is blocked', () => {
+    const nexon = VEHICLES.find((v) => v.id === 'tata_nexon_ev')!;
+    const plan = solveExtricationPlan(nexon, {
+      vehicleId: nexon.id,
+      damagedZones: ['left', 'roof'],
+      orientation: 'upright',
+      trappedSeat: 'front_pass',
+      toolClass: 'heavy_hydraulic',
+      localCngRetrofitToggle: false,
+      fireOrLeakActive: false,
+    });
+
+    expect(plan.selectedManeuver).not.toBeNull();
+    expect(plan.selectedManeuver?.targetSeats.includes('front_pass')).toBe(false);
+    expect(
+      plan.safetyLocks.some((l) => l.includes('ALTERNATE ACCESS')),
+    ).toBe(true);
   });
 });

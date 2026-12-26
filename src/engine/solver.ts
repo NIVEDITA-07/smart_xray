@@ -165,8 +165,24 @@ function isBoronCut(cut: CutLine, boronHazards: HazardPolygon[]): boolean {
 }
 
 /**
- * Trims a spoken script to stay strictly under 25 words for crisp walkie-talkie pacing.
+ * Builds a concise <25-word radio script while GUARANTEEING the mandatory safety
+ * suffix (Boron warning + "Peel and peek") is NEVER truncated off the end.
  */
+function capWithGuaranteedSuffix(
+  body: string,
+  suffix: string,
+  maxWords = 24,
+): string {
+  const suffixWords = suffix.trim().split(/\s+/).filter(Boolean);
+  const bodyWords = body.trim().split(/\s+/).filter(Boolean);
+  const bodyBudget = Math.max(0, maxWords - suffixWords.length);
+  const trimmedBody =
+    bodyWords.length <= bodyBudget
+      ? bodyWords
+      : bodyWords.slice(0, bodyBudget);
+  return [...trimmedBody, ...suffixWords].join(' ');
+}
+
 function capWords(text: string, maxWords = 24): string {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length <= maxWords) return words.join(' ');
@@ -218,14 +234,20 @@ function buildSpokenScript(
     ? selectedManeuver.spokenSummary.ml
     : 'സുരക്ഷിത കട്ട് ഇല്ല. മാനുവൽ സ്പ്രെഡർ മാത്രം.';
 
-  const boronEn = boronToolWarning ? 'Boron steel, heavy cutter.' : '';
-  const boronHi = boronToolWarning ? 'बोरॉन स्टील, भारी कटर।' : '';
-  const boronMl = boronToolWarning ? 'ബോറോൺ സ്റ്റീൽ, ഹെവി കട്ടർ.' : '';
+  const suffixEn = boronToolWarning
+    ? 'Boron steel, heavy cutter. Peel and peek.'
+    : 'Peel and peek.';
+  const suffixHi = boronToolWarning
+    ? 'बोरॉन स्टील, भारी कटर। पहले ट्रिम जांचें।'
+    : 'पहले ट्रिम जांचें।';
+  const suffixMl = boronToolWarning
+    ? 'ബോറോൺ സ്റ്റീൽ, ഹെവി കട്ടർ. മുമ്പ് ട്രിം പരിശോധിക്കുക.'
+    : 'മുമ്പ് ട്രിം പരിശോധിക്കുക.';
 
   return {
-    en: capWords(`${shutoffEn} ${maneuverEn} ${boronEn} Peel and peek.`),
-    hi: capWords(`${shutoffHi} ${maneuverHi} ${boronHi} पहले ट्रिम जांचें।`),
-    ml: capWords(`${shutoffMl} ${maneuverMl} ${boronMl} മുമ്പ് ട്രിം പരിശോധിക്കുക.`),
+    en: capWithGuaranteedSuffix(`${shutoffEn} ${maneuverEn}`, suffixEn),
+    hi: capWithGuaranteedSuffix(`${shutoffHi} ${maneuverHi}`, suffixHi),
+    ml: capWithGuaranteedSuffix(`${shutoffMl} ${maneuverMl}`, suffixMl),
   };
 }
 
@@ -241,13 +263,19 @@ export function solveExtricationPlan(
   const damagedSet = new Set<DamageZone>(input.damagedZones);
   let isConservativeFallback = vehicle.fuelType === 'RETROFIT_FALLBACK';
 
-  // 1. Assemble effective hazard polygons (injecting conservative retrofit zones if needed)
+  // 1. Assemble effective hazard polygons (injecting conservative retrofit zones without duplicating)
   const effectiveHazards: HazardPolygon[] = [...vehicle.hazards];
   if (input.localCngRetrofitToggle || vehicle.fuelType === 'RETROFIT_FALLBACK') {
     isConservativeFallback = true;
     const existingIds = new Set(effectiveHazards.map((h) => h.id));
+    const aliasMap: Record<string, string[]> = {
+      [RETROFIT_BOOT_ID]: [RETROFIT_BOOT_ID, 'retro-boot'],
+      [RETROFIT_TUNNEL_ID]: [RETROFIT_TUNNEL_ID, 'retro-tunnel'],
+      [RETROFIT_FIREWALL_ID]: [RETROFIT_FIREWALL_ID, 'retro-firewall'],
+    };
     for (const retro of buildRetrofitCngHazards()) {
-      if (!existingIds.has(retro.id)) {
+      const aliases = aliasMap[retro.id] ?? [retro.id];
+      if (!aliases.some((id) => existingIds.has(id))) {
         effectiveHazards.push(retro);
       }
     }
@@ -342,7 +370,12 @@ export function solveExtricationPlan(
   let orderedCuts: CutLine[] = [];
   let boronToolWarning: string | null = null;
 
-  if (best) {
+  // Safety interlock: NEVER recommend hydraulic cutting during an active fire or gas leak
+  if (fireProtocol.active) {
+    selectedManeuver = null;
+    orderedCuts = [];
+    isConservativeFallback = true;
+  } else if (best) {
     selectedManeuver = best.maneuver;
     orderedCuts = best.orderedCuts;
     if (input.toolClass === 'basic_cutter' && best.boronCuts.length > 0) {
@@ -355,6 +388,11 @@ export function solveExtricationPlan(
 
   // 5. Mandatory Safety Locks (always starting with PEEL & PEEK)
   const safetyLocks: string[] = [...MANDATORY_SAFETY_LOCKS];
+  if (fireProtocol.active) {
+    safetyLocks.push(
+      `ACTIVE FIRE / LEAK LOCK: ALL HYDRAULIC CUTS SUSPENDED — ${fireProtocol.headline}`,
+    );
+  }
   if (shutoffResult.activeShutoff && shutoffResult.activeShutoff.waitSeconds > 0) {
     safetyLocks.push(
       `CAPACITOR WAIT: Allow ${shutoffResult.activeShutoff.waitSeconds}s post-disconnect bleed-down before working near SRS/HV`,
@@ -365,7 +403,15 @@ export function solveExtricationPlan(
       `STABILIZATION LOCK (${input.orientation.toUpperCase()}): Chock, crib, and tension-strut before cutting`,
     );
   }
-  if (!selectedManeuver) {
+  if (
+    selectedManeuver &&
+    !selectedManeuver.targetSeats.includes(input.trappedSeat)
+  ) {
+    safetyLocks.push(
+      `ALTERNATE ACCESS: Direct access to ${input.trappedSeat.replace('_', ' ').toUpperCase()} blocked — using ${selectedManeuver.name}`,
+    );
+  }
+  if (!fireProtocol.active && !selectedManeuver) {
     safetyLocks.push(
       'EXTREME CRUSH: NO SAFE HYDRAULIC CUT — USE SPREADER / MANUAL PEEL ONLY',
     );

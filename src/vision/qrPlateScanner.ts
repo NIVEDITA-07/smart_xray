@@ -25,8 +25,11 @@ export const DEFAULT_DEMO_PLATES: Readonly<Record<string, string>> = {
   'KL-07-EV-2026': 'tata_nexon_ev',
   'MH-12-CNG-4410': 'maruti_wagonr_scng',
   'TN-09-ICNG-88': 'tata_punch_icng',
+  'KA-01-MG-4032': 'mg_zs_iso',
   'KA-01-MG-1784': 'mg_zs_iso',
+  'DL-04-XUV-700': 'mahindra_xuv700_suv',
   'DL-04-SUV-700': 'mahindra_xuv700_boron',
+  'UP-16-RETRO-99': 'retrofit_cng_fallback',
   'UP-16-CNG-0000': 'retrofit_cng_fallback',
 };
 
@@ -194,15 +197,21 @@ export function matchVehicleFromPlateOrQuery(
     return null;
   }
 
-  // 4b. Plate prefix match (only for short partial plate queries, not full fake plates)
-  if (normalizedQuery.length >= 4 && normalizedQuery.length <= 10) {
-    const prefixMatches = normalizedPlates
-      .filter((entry) => entry.normPlate.startsWith(normalizedQuery))
-      .sort((a, b) => b.normPlate.length - a.normPlate.length);
-
-    for (const hit of prefixMatches) {
-      const vehicle = byId.get(hit.vehicleId);
-      if (vehicle) {
+  // 4b. Safe plate prefix match: NEVER guess a car from a 4-char RTO district code
+  //     (e.g. "KL07" or "MH12"). Require >= 6 alphanumeric chars (RTO + series) AND a unique vehicle match.
+  if (normalizedQuery.length >= 6 && normalizedQuery.length <= 10) {
+    const prefixMatches = normalizedPlates.filter((entry) =>
+      entry.normPlate.startsWith(normalizedQuery),
+    );
+    const uniqueVehicleIds = new Set(
+      prefixMatches
+        .map((entry) => entry.vehicleId)
+        .filter((id) => byId.has(id)),
+    );
+    if (uniqueVehicleIds.size === 1) {
+      const hit = prefixMatches.find((entry) => byId.has(entry.vehicleId));
+      const vehicle = hit ? byId.get(hit.vehicleId) : undefined;
+      if (hit && vehicle) {
         return {
           vehicle,
           matchType: 'plate_prefix',
